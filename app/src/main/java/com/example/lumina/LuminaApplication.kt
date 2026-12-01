@@ -1,18 +1,15 @@
 package com.example.lumina
 
 import android.app.Application
-import android.content.Intent
-import android.os.Build
-import android.os.Process
-import android.util.Log
+import android.content.Context
 import com.example.lumina.core.ProfileManager
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.sqlcipher.database.SQLiteDatabase
 import javax.inject.Inject
-import kotlin.system.exitProcess
 
 /**
  * The main [Application] class for the Lumina project.
@@ -24,7 +21,15 @@ import kotlin.system.exitProcess
 class LuminaApplication : Application() {
 
     @Inject
-    lateinit var profileManager: ProfileManager
+    lateinit var profileManager: Lazy<ProfileManager>
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        if (getProcessName() == base.packageName) {
+            StartupDiagnostics.installUncaughtHandler(this)
+            StartupDiagnostics.markStage(this, "attachBaseContext")
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -32,38 +37,17 @@ class LuminaApplication : Application() {
             return
         }
 
-        installCrashHandler()
+        StartupDiagnostics.installUncaughtHandler(this)
+        StartupDiagnostics.markStage(this, "app_onCreate_before_loadLibs")
 
         // Initialize SQLCipher libraries
         SQLiteDatabase.loadLibs(this)
+        StartupDiagnostics.markStage(this, "app_onCreate_after_loadLibs")
 
         // Ensure a default profile exists on application start.
         CoroutineScope(Dispatchers.Main).launch {
-            profileManager.createDefaultProfileIfNeeded()
-        }
-    }
-
-    private fun installCrashHandler() {
-        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            try {
-                val report = buildString {
-                    append("Device: ").append(Build.BRAND).append(' ').append(Build.MODEL)
-                        .append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n")
-                    append("Thread: ").append(thread.name).append("\n\n")
-                    append(Log.getStackTraceString(throwable))
-                }.take(16384)
-
-                val crashIntent = Intent(this, CrashActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    putExtra(CrashActivity.EXTRA_STACK_TRACE, report)
-                }
-                startActivity(crashIntent)
-                Process.killProcess(Process.myPid())
-                exitProcess(10)
-            } catch (_: Throwable) {
-                defaultHandler?.uncaughtException(thread, throwable)
-            }
+            StartupDiagnostics.markStage(this@LuminaApplication, "app_createDefaultProfile_start")
+            profileManager.get().createDefaultProfileIfNeeded()
         }
     }
 }

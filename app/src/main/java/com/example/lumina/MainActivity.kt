@@ -18,6 +18,7 @@ import androidx.core.view.WindowCompat
 import com.example.lumina.core.ProfileManager
 import com.example.lumina.navigation.AppNavigation
 import com.example.lumina.ui.theme.LuminaTheme
+import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.mozilla.geckoview.GeckoRuntime
@@ -32,26 +33,45 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject
-    lateinit var geckoRuntime: GeckoRuntime
+    lateinit var geckoRuntimeProvider: Lazy<GeckoRuntime>
 
     @Inject
-    lateinit var profileManager: ProfileManager
+    lateinit var profileManagerProvider: Lazy<ProfileManager>
+
+    private var geckoRuntime: GeckoRuntime? = null
 
     private val urlState = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
+        val pendingCrash = StartupDiagnostics.consumePendingCrashReport(this)
+        if (pendingCrash != null) {
+            startActivity(
+                Intent(this, CrashActivity::class.java).apply {
+                    putExtra(CrashActivity.EXTRA_STACK_TRACE, pendingCrash)
+                }
+            )
+            finish()
+            return
+        }
+
+        StartupDiagnostics.markStage(this, "mainActivity_before_geckoRuntime")
+
         // Prevents screenshots, screen recordings, and hides content in the Recents (Multitasking) screen.
         // This is a key forensic protection measure.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        
+
+        val runtime = geckoRuntimeProvider.get().also { geckoRuntime = it }
+        StartupDiagnostics.markStage(this, "mainActivity_after_geckoRuntime")
+
         // Only clear runtime storage on a fresh cold-start, not on activity recreation (e.g. rotation)
         if (savedInstanceState == null) {
             // Cold start: clear any leftover runtime data for a clean slate
-            geckoRuntime.storageController.clearData(StorageController.ClearFlags.ALL)
+            runtime.storageController.clearData(StorageController.ClearFlags.ALL)
         }
-        
+
+        StartupDiagnostics.markStage(this, "mainActivity_before_setContent")
         handleIntent(intent)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -110,11 +130,13 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         if (isFinishing) {
-            // Clear history, cookies, and cache upon exit
-            geckoRuntime.storageController.clearData(StorageController.ClearFlags.ALL)
-            
-            // Shut down the runtime
-            geckoRuntime.shutdown()
+            geckoRuntime?.let { runtime ->
+                // Clear history, cookies, and cache upon exit
+                runtime.storageController.clearData(StorageController.ClearFlags.ALL)
+
+                // Shut down the runtime
+                runtime.shutdown()
+            }
         }
     }
 }
