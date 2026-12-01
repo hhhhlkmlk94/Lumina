@@ -26,10 +26,7 @@ class LuminaApplication : Application() {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
         if (getProcessName() == base.packageName) {
-            StartupDiagnostics.installUncaughtHandler(this)
-            if (!StartupDiagnostics.hasPendingCrashReport(this)) {
-                StartupDiagnostics.markStage(this, "attachBaseContext")
-            }
+            StartupDiagnostics.initializeOnLaunch(this)
         }
     }
 
@@ -39,8 +36,7 @@ class LuminaApplication : Application() {
             return
         }
 
-        StartupDiagnostics.installUncaughtHandler(this)
-        if (StartupDiagnostics.hasPendingCrashReport(this)) {
+        if (StartupDiagnostics.hasPendingCrashReport()) {
             return
         }
         StartupDiagnostics.markStage(this, "app_onCreate_before_loadLibs")

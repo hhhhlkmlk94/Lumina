@@ -45,14 +45,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val pendingCrash = StartupDiagnostics.consumePendingCrashReport(this)
+        val pendingCrash = StartupDiagnostics.consumePendingCrashReport()
         if (pendingCrash != null) {
-            startActivity(
-                Intent(this, CrashActivity::class.java).apply {
-                    putExtra(CrashActivity.EXTRA_STACK_TRACE, pendingCrash)
-                }
-            )
-            finish()
+            CrashReportView.show(this, pendingCrash)
             return
         }
 

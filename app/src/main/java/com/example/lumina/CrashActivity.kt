@@ -16,70 +16,82 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Fallback diagnostic activity shown in an isolated `:crash` process if the main
- * process terminates due to an uncaught JVM exception.
+ * Fallback diagnostic activity shown if an uncaught JVM exception occurs after startup.
  */
 class CrashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         val stackTrace = intent.getStringExtra(EXTRA_STACK_TRACE).orEmpty()
-        val density = resources.displayMetrics.density
+        CrashReportView.show(this, stackTrace)
+    }
+
+    companion object {
+        const val EXTRA_STACK_TRACE = "extra_stack_trace"
+    }
+}
+
+/**
+ * Shared pure-framework crash view renderer so [MainActivity] can display a previous
+ * crash report directly in-place without relying on starting another activity/process.
+ */
+object CrashReportView {
+    fun show(activity: Activity, stackTrace: String) {
+        val density = activity.resources.displayMetrics.density
         val pad = (16 * density).toInt()
         val gap = (12 * density).toInt()
 
-        val root = LinearLayout(this).apply {
+        val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#121212"))
             setPadding(pad, pad * 2, pad, pad)
         }
 
-        val titleView = TextView(this).apply {
-            text = getString(R.string.crash_title)
+        val titleView = TextView(activity).apply {
+            text = activity.getString(R.string.crash_title)
             setTextColor(Color.parseColor("#FF5252"))
             textSize = 20f
             setTypeface(null, Typeface.BOLD)
         }
 
-        val subtitleView = TextView(this).apply {
-            text = getString(R.string.crash_subtitle)
+        val subtitleView = TextView(activity).apply {
+            text = activity.getString(R.string.crash_subtitle)
             setTextColor(Color.LTGRAY)
             textSize = 14f
             setPadding(0, gap / 2, 0, gap)
         }
 
-        val buttonRow = LinearLayout(this).apply {
+        val buttonRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val copyButton = Button(this).apply {
-            text = getString(R.string.crash_copy)
+        val copyButton = Button(activity).apply {
+            text = activity.getString(R.string.crash_copy)
             setOnClickListener {
-                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("Lumina Crash Log", stackTrace))
-                Toast.makeText(this@CrashActivity, getString(R.string.crash_copied), Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, activity.getString(R.string.crash_copied), Toast.LENGTH_SHORT).show()
             }
         }
 
-        val restartButton = Button(this).apply {
-            text = getString(R.string.crash_restart)
+        val restartButton = Button(activity).apply {
+            text = activity.getString(R.string.crash_restart)
             setOnClickListener {
-                val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                val launchIntent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)?.apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 }
                 if (launchIntent != null) {
-                    startActivity(launchIntent)
+                    activity.startActivity(launchIntent)
                 }
-                finish()
+                activity.finish()
             }
         }
 
         buttonRow.addView(copyButton)
         buttonRow.addView(restartButton)
 
-        val logView = TextView(this).apply {
+        val logView = TextView(activity).apply {
             text = stackTrace
             setTextColor(Color.WHITE)
             textSize = 11f
@@ -88,7 +100,7 @@ class CrashActivity : Activity() {
             setPadding(0, gap, 0, pad)
         }
 
-        val scrollView = ScrollView(this).apply {
+        val scrollView = ScrollView(activity).apply {
             addView(logView)
         }
 
@@ -104,10 +116,6 @@ class CrashActivity : Activity() {
             )
         )
 
-        setContentView(root)
-    }
-
-    companion object {
-        const val EXTRA_STACK_TRACE = "extra_stack_trace"
+        activity.setContentView(root)
     }
 }

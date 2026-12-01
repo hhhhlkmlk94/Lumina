@@ -58,7 +58,6 @@
         <activity
             android:name=".CrashActivity"
             android:exported="false"
-            android:process=":crash"
             android:theme="@style/Theme.Lumina" />
     </application>
 
