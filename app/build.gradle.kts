@@ -116,7 +116,6 @@ android {
 
 configurations.all {
     exclude(group = "com.intellij", module = "annotations")
-    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
 }
 
 dependencies {
@@ -126,7 +125,6 @@ dependencies {
 
     // SQLCipher for database encryption
     implementation(libs.sqlcipher)
-    implementation(libs.androidx.ui.graphics)
 
     // ML Kit Barcode Scanning
     implementation(libs.mlkit.barcode.scanning)
@@ -148,7 +146,6 @@ dependencies {
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
-    implementation(libs.datastore.core)
     implementation(libs.androidx.compose.foundation.layout)
     ksp(libs.androidx.room.compiler)
 
@@ -158,7 +155,7 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -166,7 +163,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.navigation.compose)

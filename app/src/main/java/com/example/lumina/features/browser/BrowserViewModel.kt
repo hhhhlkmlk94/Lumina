@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.lumina.core.AppPreferences
 import com.example.lumina.core.LuminaRepository
 import com.example.lumina.core.ProfileManager
+import com.example.lumina.core.browser.GeckoPreferenceUtils
 import com.example.lumina.core.database.LuminaInfo
 import com.example.lumina.core.ml.PhishingDetector
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.ExperimentalGeckoViewApi
-import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -329,21 +329,14 @@ class BrowserViewModel @androidx.annotation.OptIn(ExperimentalGeckoViewApi::clas
         }
     }
 
-    @androidx.annotation.OptIn(ExperimentalGeckoViewApi::class)
     private fun setGeckoPrefSafely(name: String, value: Any) {
-        runCatching {
-            when (value) {
-                is Boolean -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
-                is Int -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
-                is String -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
-            }
-        }
+        GeckoPreferenceUtils.setPrefSafely(name, value)
     }
 
     @androidx.annotation.OptIn(ExperimentalGeckoViewApi::class)
     @OptIn(ExperimentalGeckoViewApi::class)
     private fun applySettings(info: LuminaInfo) {
-        val desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0"
+        val desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0"
         val iphoneUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 
         _geckoSession.settings.apply {

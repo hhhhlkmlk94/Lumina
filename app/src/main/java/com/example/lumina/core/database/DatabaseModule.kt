@@ -30,8 +30,8 @@ object DatabaseModule {
     fun provideLuminaDatabase(@ApplicationContext context: Context): LuminaDatabase {
         System.loadLibrary("sqlcipher")
 
-        // Get or create the hardware-wrapped encryption key (migrating legacy DB if needed)
-        val passphrase = SecurityUtils.getOrCreateDatabaseKey(context, DATABASE_NAME)
+        // Get or create the hardware-wrapped encryption key
+        val passphrase = SecurityUtils.getOrCreateDatabaseKey(context)
         val factory = SupportOpenHelperFactory(passphrase)
 
         return Room.databaseBuilder(
@@ -40,12 +40,7 @@ object DatabaseModule {
             DATABASE_NAME
         )
             .openHelperFactory(factory)
-            .addMigrations(
-                LuminaDatabase.MIGRATION_1_2,
-                LuminaDatabase.MIGRATION_2_3,
-                LuminaDatabase.MIGRATION_3_4
-            )
-            .fallbackToDestructiveMigration(false)
+            .fallbackToDestructiveMigration(true)
             .build()
     }
 

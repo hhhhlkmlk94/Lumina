@@ -4,10 +4,6 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import android.util.Log
-import net.zetetic.database.sqlcipher.SQLiteDatabase
-import net.zetetic.database.sqlcipher.SQLiteDatabaseHook
-import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -18,11 +14,9 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Cryptographic utilities for SQLCipher database key management.
  *
- * Generates a random 256-bit passphrase wrapped with an Android Keystore AES-GCM key
- * and transparently migrates legacy databases from the old hardcoded fallback key.
+ * Generates a random 256-bit passphrase wrapped with an Android Keystore AES-GCM key.
  */
 object SecurityUtils {
-    private const val TAG = "SecurityUtils"
     private const val KEY_ALIAS = "lumina_db_key"
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     private const val PREFS_NAME = "lumina_security_prefs"
@@ -32,9 +26,7 @@ object SecurityUtils {
     private const val GCM_TAG_BITS = 128
     private const val KEY_BYTES_LENGTH = 32
 
-    internal val LEGACY_FALLBACK_KEY = "default_fallback_key_not_secure".toByteArray()
-
-    fun getOrCreateDatabaseKey(context: Context, dbName: String): ByteArray {
+    fun getOrCreateDatabaseKey(context: Context): ByteArray {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val masterKey = getOrCreateMasterKey()
 
@@ -54,15 +46,6 @@ object SecurityUtils {
         }
 
         val newKey = generateRandomKeyBytes()
-        val dbFile = context.getDatabasePath(dbName)
-        if (dbFile.exists()) {
-            val migrated = rekeyLegacyDatabase(dbFile, newKey)
-            if (!migrated) {
-                Log.w(TAG, "Legacy database rekey failed; keeping legacy key for existing DB")
-                return LEGACY_FALLBACK_KEY.copyOf()
-            }
-        }
-
         val (ciphertext, iv) = wrapKey(masterKey, newKey)
         prefs.edit()
             .putString(PREF_ENCRYPTED_KEY, Base64.encodeToString(ciphertext, Base64.NO_WRAP))
@@ -87,25 +70,6 @@ object SecurityUtils {
         val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, masterKey, GCMParameterSpec(GCM_TAG_BITS, iv))
         return cipher.doFinal(ciphertext)
-    }
-
-    private fun rekeyLegacyDatabase(dbFile: File, newKey: ByteArray): Boolean {
-        return runCatching {
-            val db = SQLiteDatabase.openDatabase(
-                dbFile.absolutePath,
-                LEGACY_FALLBACK_KEY,
-                null,
-                SQLiteDatabase.OPEN_READWRITE,
-                null as SQLiteDatabaseHook?
-            )
-            db.use {
-                it.changePassword(newKey)
-            }
-            true
-        }.getOrElse { e ->
-            Log.e(TAG, "Failed to rekey legacy database: ${e.message}")
-            false
-        }
     }
 
     private fun getOrCreateMasterKey(): SecretKey {

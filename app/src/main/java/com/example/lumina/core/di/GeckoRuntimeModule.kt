@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.OptIn
 import com.example.lumina.BuildConfig
 import com.example.lumina.core.AppPreferences
+import com.example.lumina.core.browser.GeckoPreferenceUtils
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,7 +14,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.ExperimentalGeckoViewApi
-import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import javax.inject.Singleton
@@ -65,12 +65,21 @@ object GeckoRuntimeModule {
         val runtime = GeckoRuntime.create(context, runtimeSettings)
 
         // Set the Google Safe Browsing API Key from BuildConfig
-        runCatching {
-            GeckoPreferenceController.setGeckoPref(
-                "browser.safebrowsing.key.google",
-                BuildConfig.SAFE_BROWSING_KEY,
-                GeckoPreferenceController.PREF_BRANCH_USER
-            )
+        GeckoPreferenceUtils.setPrefSafely("browser.safebrowsing.key.google", BuildConfig.SAFE_BROWSING_KEY)
+
+        // Harden Gecko runtime against Battery API fingerprinting and telemetry/data uploads
+        listOf(
+            "dom.battery.enabled",
+            "toolkit.telemetry.enabled",
+            "toolkit.telemetry.unified",
+            "toolkit.telemetry.archive.enabled",
+            "datareporting.healthreport.uploadEnabled",
+            "datareporting.policy.dataSubmissionEnabled",
+            "browser.ping-centre.telemetry",
+            "browser.newtabpage.activity-stream.feeds.telemetry",
+            "browser.newtabpage.activity-stream.telemetry"
+        ).forEach { pref ->
+            GeckoPreferenceUtils.setPrefSafely(pref, false)
         }
 
         return runtime
