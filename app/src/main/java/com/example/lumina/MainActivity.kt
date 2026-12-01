@@ -51,14 +51,11 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        StartupDiagnostics.markStage(this, "mainActivity_before_geckoRuntime")
-
         // Prevents screenshots, screen recordings, and hides content in the Recents (Multitasking) screen.
         // This is a key forensic protection measure.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
         val runtime = geckoRuntimeProvider.get().also { geckoRuntime = it }
-        StartupDiagnostics.markStage(this, "mainActivity_after_geckoRuntime")
 
         // Only clear runtime storage on a fresh cold-start, not on activity recreation (e.g. rotation)
         if (savedInstanceState == null) {
@@ -66,7 +63,6 @@ class MainActivity : ComponentActivity() {
             runtime.storageController.clearData(StorageController.ClearFlags.ALL)
         }
 
-        StartupDiagnostics.markStage(this, "mainActivity_before_setContent")
         handleIntent(intent)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)

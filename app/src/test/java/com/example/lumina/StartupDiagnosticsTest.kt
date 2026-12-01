@@ -1,7 +1,7 @@
 package com.example.lumina
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -14,41 +14,28 @@ class StartupDiagnosticsTest {
     val tempFolder = TemporaryFolder()
 
     @Test
-    fun cleanLaunch_doesNotSelfLock() {
+    fun cleanLaunch_hasNoPendingCrashReport() {
         val store = StartupStateStore(tempFolder.root)
-        val startedClean = store.consumePreviousAndStart("attachBaseContext")
-
-        assertTrue(startedClean)
+        assertNull(store.consumePreviousCrash())
         assertFalse(store.hasPendingCrashReport())
         assertNull(store.consumePendingCrashReport())
-
-        // After UI renders, clearing the stage leaves no pending crash for next launch.
-        store.clearStage()
-        val nextStore = StartupStateStore(tempFolder.root)
-        assertTrue(nextStore.consumePreviousAndStart("attachBaseContext"))
-        assertFalse(nextStore.hasPendingCrashReport())
     }
 
     @Test
-    fun crashedPreviousLaunch_surfacesReportOnceAndClearsFiles() {
+    fun crashedPreviousLaunch_surfacesCrashReportOnceAndClearsFile() {
         val firstStore = StartupStateStore(tempFolder.root)
-        assertTrue(firstStore.consumePreviousAndStart("attachBaseContext"))
-        firstStore.writeStage("geckoRuntime_create_start")
+        assertNull(firstStore.consumePreviousCrash())
+        firstStore.writeCrash("java.lang.RuntimeException: boom")
 
-        // Simulate next launch after abrupt native termination.
         val secondStore = StartupStateStore(tempFolder.root)
-        val startedClean = secondStore.consumePreviousAndStart("attachBaseContext")
-
-        assertFalse(startedClean)
+        assertEquals("java.lang.RuntimeException: boom", secondStore.consumePreviousCrash())
         assertTrue(secondStore.hasPendingCrashReport())
-        val report = secondStore.consumePendingCrashReport()
-        assertNotNull(report)
-        assertTrue(report!!.contains("geckoRuntime_create_start"))
+        assertEquals("java.lang.RuntimeException: boom", secondStore.consumePendingCrashReport())
         assertFalse(secondStore.hasPendingCrashReport())
 
         // Subsequent launch starts cleanly again.
         val thirdStore = StartupStateStore(tempFolder.root)
-        assertTrue(thirdStore.consumePreviousAndStart("attachBaseContext"))
+        assertNull(thirdStore.consumePreviousCrash())
         assertFalse(thirdStore.hasPendingCrashReport())
     }
 }

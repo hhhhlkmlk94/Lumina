@@ -48,7 +48,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,7 +68,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.lumina.R
-import com.example.lumina.StartupDiagnostics
 import com.example.lumina.core.database.LuminaInfo
 import com.example.lumina.core.utils.IconUtils
 
@@ -94,10 +92,6 @@ fun LuminaHomeScreen(
     
     val context = LocalContext.current
     val activity = context as? Activity
-
-    LaunchedEffect(Unit) {
-        StartupDiagnostics.clearStage(context)
-    }
 
     // Handle back button to show exit dialog
     BackHandler(enabled = !uiState.selectionMode) {

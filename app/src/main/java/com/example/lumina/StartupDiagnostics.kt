@@ -7,43 +7,16 @@ import android.util.Log
 import java.io.File
 
 internal class StartupStateStore(private val dir: File) {
-    private val stageFile = File(dir, "startup_stage.txt")
     private val crashFile = File(dir, "last_crash.txt")
 
     @Volatile
     private var pendingCrashReport: String? = null
 
-    fun consumePreviousAndStart(stageText: String): Boolean {
+    fun consumePreviousCrash(): String? {
         val prevCrash = runCatching { if (crashFile.exists()) crashFile.readText() else null }.getOrNull()
-        val prevStage = runCatching { if (stageFile.exists()) stageFile.readText() else null }.getOrNull()
-
         runCatching { crashFile.delete() }
-        runCatching { stageFile.delete() }
-
-        pendingCrashReport = when {
-            !prevCrash.isNullOrBlank() -> prevCrash
-            !prevStage.isNullOrBlank() ->
-                "上一次启动在界面就绪前异常终止（可能为原生库崩溃或早期进程中止）。\n\n最后记录的启动阶段：\n$prevStage"
-            else -> null
-        }
-
-        if (pendingCrashReport == null) {
-            writeStage(stageText)
-            return true
-        }
-        return false
-    }
-
-    fun writeStage(stageText: String) {
-        runCatching { stageFile.writeText(stageText) }
-    }
-
-    fun readStage(): String? = runCatching {
-        if (stageFile.exists()) stageFile.readText() else null
-    }.getOrNull()
-
-    fun clearStage() {
-        runCatching { stageFile.delete() }
+        pendingCrashReport = prevCrash?.takeIf { it.isNotBlank() }
+        return pendingCrashReport
     }
 
     fun writeCrash(report: String) {
@@ -60,8 +33,8 @@ internal class StartupStateStore(private val dir: File) {
 }
 
 /**
- * Persists startup stage breadcrumbs and uncaught JVM exceptions so startup crashes
- * (including native aborts on next launch) can be surfaced on-screen without adb.
+ * Persists uncaught JVM exceptions so startup crashes can be surfaced in-place
+ * on next launch without adb, without false positives from background preloads.
  */
 object StartupDiagnostics {
     @Volatile
@@ -75,17 +48,15 @@ object StartupDiagnostics {
         initialized = true
         val appContext = context.applicationContext ?: context
         val stateStore = StartupStateStore(appContext.filesDir).also { store = it }
-        stateStore.consumePreviousAndStart(formatStage("attachBaseContext"))
+        stateStore.consumePreviousCrash()
         installUncaughtHandler(appContext, stateStore)
     }
 
     private fun installUncaughtHandler(appContext: Context, stateStore: StartupStateStore) {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            val stage = stateStore.readStage()
             val report = buildString {
                 appendLine("Device: ${Build.BRAND} ${Build.MODEL} (SDK ${Build.VERSION.SDK_INT})")
-                if (stage != null) appendLine("Last stage: $stage")
                 appendLine("Thread: ${thread.name}")
                 appendLine()
                 append(Log.getStackTraceString(throwable))
@@ -104,20 +75,7 @@ object StartupDiagnostics {
         }
     }
 
-    fun markStage(context: Context, stage: String) {
-        val targetStore = store ?: StartupStateStore((context.applicationContext ?: context).filesDir).also { store = it }
-        targetStore.writeStage(formatStage(stage))
-    }
-
-    fun clearStage(context: Context) {
-        val targetStore = store ?: StartupStateStore((context.applicationContext ?: context).filesDir)
-        targetStore.clearStage()
-    }
-
     fun hasPendingCrashReport(): Boolean = store?.hasPendingCrashReport() == true
 
     fun consumePendingCrashReport(): String? = store?.consumePendingCrashReport()
-
-    private fun formatStage(stage: String): String =
-        "$stage\nSDK=${Build.VERSION.SDK_INT}, Device=${Build.BRAND} ${Build.MODEL}"
 }

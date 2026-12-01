@@ -3,7 +3,6 @@ package com.example.lumina.core.di
 import android.content.Context
 import androidx.annotation.OptIn
 import com.example.lumina.BuildConfig
-import com.example.lumina.StartupDiagnostics
 import com.example.lumina.core.AppPreferences
 import dagger.Module
 import dagger.Provides
@@ -45,7 +44,6 @@ object GeckoRuntimeModule {
     ): GeckoRuntime {
         val dnsProvider = runBlocking { appPreferences.dnsProviderFlow.first() }
         val isolationStrategy = runBlocking { appPreferences.isolationStrategyFlow.first() }
-        StartupDiagnostics.markStage(context, "geckoRuntime_prefs_loaded")
 
         // Initialize with default Safe Browsing enabled at the Runtime level.
         // Whether it's actually used per-session is now controlled in BrowserViewModel.
@@ -64,9 +62,7 @@ object GeckoRuntimeModule {
             .build()
             .setWebContentIsolationStrategy(isolationStrategy)
 
-        StartupDiagnostics.markStage(context, "geckoRuntime_create_start")
         val runtime = GeckoRuntime.create(context, runtimeSettings)
-        StartupDiagnostics.markStage(context, "geckoRuntime_create_done")
 
         // Set the Google Safe Browsing API Key from BuildConfig
         runCatching {

@@ -39,15 +39,12 @@ class LuminaApplication : Application() {
         if (StartupDiagnostics.hasPendingCrashReport()) {
             return
         }
-        StartupDiagnostics.markStage(this, "app_onCreate_before_loadLibs")
 
         // Initialize SQLCipher libraries
         SQLiteDatabase.loadLibs(this)
-        StartupDiagnostics.markStage(this, "app_onCreate_after_loadLibs")
 
         // Ensure a default profile exists on application start.
         CoroutineScope(Dispatchers.Main).launch {
-            StartupDiagnostics.markStage(this@LuminaApplication, "app_createDefaultProfile_start")
             profileManager.get().createDefaultProfileIfNeeded()
         }
     }
