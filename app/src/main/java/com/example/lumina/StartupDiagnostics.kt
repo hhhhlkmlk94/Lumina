@@ -57,6 +57,15 @@ object StartupDiagnostics {
         runCatching { File(context.filesDir, STAGE_FILE).delete() }
     }
 
+    fun hasPendingCrashReport(context: Context): Boolean {
+        val crashFile = File(context.filesDir, CRASH_FILE)
+        val stageFile = File(context.filesDir, STAGE_FILE)
+        return runCatching {
+            (crashFile.exists() && crashFile.length() > 0L) ||
+                (stageFile.exists() && stageFile.length() > 0L)
+        }.getOrDefault(false)
+    }
+
     fun consumePendingCrashReport(context: Context): String? {
         val crashFile = File(context.filesDir, CRASH_FILE)
         val stageFile = File(context.filesDir, STAGE_FILE)

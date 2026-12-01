@@ -27,7 +27,9 @@ class LuminaApplication : Application() {
         super.attachBaseContext(base)
         if (getProcessName() == base.packageName) {
             StartupDiagnostics.installUncaughtHandler(this)
-            StartupDiagnostics.markStage(this, "attachBaseContext")
+            if (!StartupDiagnostics.hasPendingCrashReport(this)) {
+                StartupDiagnostics.markStage(this, "attachBaseContext")
+            }
         }
     }
 
@@ -38,6 +40,9 @@ class LuminaApplication : Application() {
         }
 
         StartupDiagnostics.installUncaughtHandler(this)
+        if (StartupDiagnostics.hasPendingCrashReport(this)) {
+            return
+        }
         StartupDiagnostics.markStage(this, "app_onCreate_before_loadLibs")
 
         // Initialize SQLCipher libraries
