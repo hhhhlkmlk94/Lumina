@@ -23,6 +23,9 @@ class LuminaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (getProcessName() != packageName) {
+            return
+        }
 
         // Initialize SQLCipher libraries
         SQLiteDatabase.loadLibs(this)
