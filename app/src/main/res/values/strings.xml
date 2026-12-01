@@ -173,4 +173,11 @@
     <string name="conn_info_cert_valid_until">Valid Until</string>
     <string name="conn_info_cert_algorithm">Algorithm</string>
     <string name="conn_info_cert_unavailable">No detailed certificate information available</string>
+
+    <!-- Crash Screen -->
+    <string name="crash_title">Lumina Crashed</string>
+    <string name="crash_subtitle">An unexpected error occurred. You can copy the crash log below to help diagnose the issue.</string>
+    <string name="crash_copy">Copy Log</string>
+    <string name="crash_copied">Crash log copied to clipboard</string>
+    <string name="crash_restart">Restart App</string>
 </resources>
