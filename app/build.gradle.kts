@@ -18,7 +18,11 @@ val hasEnvSigning = envStorePath != null && envStorePassword != null && envKeyAl
 
 android {
     namespace = "com.example.lumina"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.lumina"
