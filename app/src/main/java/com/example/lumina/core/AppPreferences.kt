@@ -87,7 +87,8 @@ sealed class AutoCloseTimeout(val name: String, val minutes: Long) {
     object OneHour : AutoCloseTimeout("1 Hour", 60L)
 
     companion object {
-        val allOptions = listOf(Never, OneMinute, FiveMinutes, ThirtyMinutes, OneHour)
+        val allOptions: List<AutoCloseTimeout>
+            get() = listOf(Never, OneMinute, FiveMinutes, ThirtyMinutes, OneHour)
         
         fun fromMinutes(minutes: Long): AutoCloseTimeout {
             return allOptions.find { it.minutes == minutes } ?: Never
