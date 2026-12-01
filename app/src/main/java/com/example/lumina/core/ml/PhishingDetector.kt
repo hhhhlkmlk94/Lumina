@@ -4,6 +4,7 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,8 +15,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.nio.LongBuffer
+import java.security.MessageDigest
 
 class PhishingDetector(private val context: Context) {
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
@@ -52,27 +55,13 @@ class PhishingDetector(private val context: Context) {
                 try {
                     val modelName = "urlbert_phishing.onnx"
                     val dataName = "$modelName.data"
+                    val prefs = context.getSharedPreferences("lumina_ml_prefs", Context.MODE_PRIVATE)
 
                     val modelFile = File(context.filesDir, modelName)
                     val dataFile = File(context.filesDir, dataName)
 
-                    if (!modelFile.exists()) {
-                        context.assets.open(modelName).use { input ->
-                            FileOutputStream(modelFile).use { output ->
-                                input.copyTo(output)
-                            }
-                        }
-                    }
-
-                    runCatching {
-                        if (!dataFile.exists()) {
-                            context.assets.open(dataName).use { input ->
-                                FileOutputStream(dataFile).use { output ->
-                                    input.copyTo(output)
-                                }
-                            }
-                        }
-                    }
+                    syncAssetIfChanged(modelName, modelFile, prefs, required = true)
+                    syncAssetIfChanged(dataName, dataFile, prefs, required = false)
 
                     session = env.createSession(modelFile.absolutePath)
                     tokenizer = WordPieceTokenizer.loadFromAssets(context, "vocab.txt")
@@ -86,6 +75,64 @@ class PhishingDetector(private val context: Context) {
                 }
             }
         }
+    }
+
+    private fun syncAssetIfChanged(
+        assetName: String,
+        targetFile: File,
+        prefs: SharedPreferences,
+        required: Boolean
+    ) {
+        val hashKey = "asset_sha256_$assetName"
+        val lenKey = "asset_len_$assetName"
+        val (expectedHash, expectedLen) = try {
+            computeAssetDigest(assetName)
+        } catch (e: FileNotFoundException) {
+            if (required) throw e
+            targetFile.delete()
+            prefs.edit().remove(hashKey).remove(lenKey).apply()
+            return
+        }
+
+        val savedHash = prefs.getString(hashKey, null)
+        val savedLen = prefs.getLong(lenKey, -1L)
+        if (targetFile.exists() && targetFile.length() == expectedLen && savedHash == expectedHash && savedLen == expectedLen) {
+            return
+        }
+
+        val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
+        context.assets.open(assetName).use { input ->
+            FileOutputStream(tmpFile).use { output ->
+                input.copyTo(output)
+            }
+        }
+        if (targetFile.exists()) {
+            targetFile.delete()
+        }
+        if (!tmpFile.renameTo(targetFile)) {
+            tmpFile.copyTo(targetFile, overwrite = true)
+            tmpFile.delete()
+        }
+        prefs.edit()
+            .putString(hashKey, expectedHash)
+            .putLong(lenKey, expectedLen)
+            .commit()
+    }
+
+    private fun computeAssetDigest(assetName: String): Pair<String, Long> {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(8192)
+        var totalBytes = 0L
+        context.assets.open(assetName).use { input ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+                totalBytes += read
+            }
+        }
+        val hex = digest.digest().joinToString("") { "%02x".format(it) }
+        return hex to totalBytes
     }
 
     suspend fun predict(url: String): Boolean = withContext(Dispatchers.Default) {
@@ -139,7 +186,7 @@ class PhishingDetector(private val context: Context) {
                 typeTensor.close()
             }
         } catch (e: Exception) {
-            Log.e("PhishingDetector", "Inference failed for $url: ${e.message}")
+            Log.e("PhishingDetector", "Inference failed: ${e.message}")
             false
         }
     }

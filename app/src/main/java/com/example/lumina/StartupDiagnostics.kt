@@ -52,15 +52,25 @@ object StartupDiagnostics {
         installUncaughtHandler(appContext, stateStore)
     }
 
+    private val URL_REDACTION_REGEX = Regex(
+        """(?:https?|ftp|file)://[^\s)\]>'"]+|about:[^\s)\]>'"]+""",
+        RegexOption.IGNORE_CASE
+    )
+
+    internal fun sanitizeCrashReport(raw: String): String {
+        return URL_REDACTION_REGEX.replace(raw, "[REDACTED_URL]")
+    }
+
     private fun installUncaughtHandler(appContext: Context, stateStore: StartupStateStore) {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            val report = buildString {
+            val rawReport = buildString {
                 appendLine("Device: ${Build.BRAND} ${Build.MODEL} (SDK ${Build.VERSION.SDK_INT})")
                 appendLine("Thread: ${thread.name}")
                 appendLine()
                 append(Log.getStackTraceString(throwable))
-            }.take(16384)
+            }
+            val report = sanitizeCrashReport(rawReport).take(16384)
 
             stateStore.writeCrash(report)
             runCatching {

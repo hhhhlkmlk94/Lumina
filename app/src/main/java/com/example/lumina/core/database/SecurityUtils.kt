@@ -14,7 +14,8 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Cryptographic utilities for SQLCipher database key management.
  *
- * Generates a random 256-bit passphrase wrapped with an Android Keystore AES-GCM key.
+ * Generates a random 256-bit passphrase wrapped with an Android Keystore AES-GCM key
+ * and refuses to overwrite an existing key wrapping if unwrapping fails.
  */
 object SecurityUtils {
     private const val KEY_ALIAS = "lumina_db_key"
@@ -26,31 +27,45 @@ object SecurityUtils {
     private const val GCM_TAG_BITS = 128
     private const val KEY_BYTES_LENGTH = 32
 
-    fun getOrCreateDatabaseKey(context: Context): ByteArray {
+    @Synchronized
+    fun getOrCreateDatabaseKey(context: Context, dbName: String? = null): ByteArray {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val masterKey = getOrCreateMasterKey()
 
         val savedCipherB64 = prefs.getString(PREF_ENCRYPTED_KEY, null)
         val savedIvB64 = prefs.getString(PREF_KEY_IV, null)
-        if (!savedCipherB64.isNullOrEmpty() && !savedIvB64.isNullOrEmpty()) {
-            val decrypted = runCatching {
+        if (!savedCipherB64.isNullOrEmpty() || !savedIvB64.isNullOrEmpty()) {
+            if (savedCipherB64.isNullOrEmpty() || savedIvB64.isNullOrEmpty()) {
+                throw IllegalStateException("Corrupted wrapped database key metadata; refusing to overwrite key")
+            }
+            val decrypted = try {
                 unwrapKey(
                     masterKey = masterKey,
                     ciphertext = Base64.decode(savedCipherB64, Base64.NO_WRAP),
                     iv = Base64.decode(savedIvB64, Base64.NO_WRAP)
                 )
-            }.getOrNull()
-            if (decrypted != null && decrypted.isNotEmpty()) {
-                return decrypted
+            } catch (e: Exception) {
+                throw IllegalStateException("Failed to unwrap database key from Android Keystore", e)
             }
+            if (decrypted.isEmpty()) {
+                throw IllegalStateException("Unwrapped database key is empty")
+            }
+            return decrypted
+        }
+
+        if (dbName != null && context.getDatabasePath(dbName).exists()) {
+            throw IllegalStateException("Encrypted database exists without wrapped key metadata; refusing to generate a mismatched key")
         }
 
         val newKey = generateRandomKeyBytes()
         val (ciphertext, iv) = wrapKey(masterKey, newKey)
-        prefs.edit()
+        val committed = prefs.edit()
             .putString(PREF_ENCRYPTED_KEY, Base64.encodeToString(ciphertext, Base64.NO_WRAP))
             .putString(PREF_KEY_IV, Base64.encodeToString(iv, Base64.NO_WRAP))
-            .apply()
+            .commit()
+        if (!committed) {
+            throw IllegalStateException("Failed to persist wrapped database key")
+        }
 
         return newKey
     }
@@ -90,6 +105,7 @@ object SecurityUtils {
             keyGenerator.init(spec)
             keyGenerator.generateKey()
         }
-        return keyStore.getKey(KEY_ALIAS, null) as SecretKey
+        return keyStore.getKey(KEY_ALIAS, null) as? SecretKey
+            ?: throw IllegalStateException("Android Keystore key '$KEY_ALIAS' is missing or invalid")
     }
 }

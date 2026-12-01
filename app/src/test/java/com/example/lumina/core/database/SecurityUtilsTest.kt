@@ -29,4 +29,14 @@ class SecurityUtilsTest {
 
         assertArrayEquals(rawKey, unwrapped)
     }
+
+    @Test(expected = javax.crypto.AEADBadTagException::class)
+    fun unwrapKey_withWrongMasterKey_throwsInsteadOfReturningNull() {
+        val k1 = SecretKeySpec(ByteArray(32) { 1 }, "AES")
+        val k2 = SecretKeySpec(ByteArray(32) { 2 }, "AES")
+        val rawKey = SecurityUtils.generateRandomKeyBytes()
+
+        val (ciphertext, iv) = SecurityUtils.wrapKey(k1, rawKey)
+        SecurityUtils.unwrapKey(k2, ciphertext, iv)
+    }
 }

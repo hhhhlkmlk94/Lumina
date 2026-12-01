@@ -2,11 +2,14 @@ package com.example.lumina
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import com.example.lumina.core.ProfileManager
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,6 +24,12 @@ class LuminaApplication : Application() {
 
     @Inject
     lateinit var profileManager: Lazy<ProfileManager>
+
+    private val appScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, throwable ->
+            Log.e("LuminaApplication", "Failed to initialize default profile", throwable)
+        }
+    )
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -43,7 +52,7 @@ class LuminaApplication : Application() {
         System.loadLibrary("sqlcipher")
 
         // Ensure a default profile exists on application start.
-        CoroutineScope(Dispatchers.Main).launch {
+        appScope.launch {
             profileManager.get().createDefaultProfileIfNeeded()
         }
     }

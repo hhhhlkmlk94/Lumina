@@ -31,7 +31,7 @@ object DatabaseModule {
         System.loadLibrary("sqlcipher")
 
         // Get or create the hardware-wrapped encryption key
-        val passphrase = SecurityUtils.getOrCreateDatabaseKey(context)
+        val passphrase = SecurityUtils.getOrCreateDatabaseKey(context, DATABASE_NAME)
         val factory = SupportOpenHelperFactory(passphrase)
 
         return Room.databaseBuilder(

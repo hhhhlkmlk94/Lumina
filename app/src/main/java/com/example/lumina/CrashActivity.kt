@@ -2,13 +2,17 @@ package com.example.lumina
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.view.Gravity
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -37,6 +41,7 @@ class CrashActivity : Activity() {
  */
 object CrashReportView {
     fun show(activity: Activity, stackTrace: String) {
+        activity.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val density = activity.resources.displayMetrics.density
         val pad = (16 * density).toInt()
         val gap = (12 * density).toInt()
@@ -70,7 +75,14 @@ object CrashReportView {
             text = activity.getString(R.string.crash_copy)
             setOnClickListener {
                 val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("Lumina Crash Log", stackTrace))
+                val clip = ClipData.newPlainText("Lumina Crash Log", stackTrace).apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        description.extras = PersistableBundle().apply {
+                            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                        }
+                    }
+                }
+                cm.setPrimaryClip(clip)
                 Toast.makeText(activity, activity.getString(R.string.crash_copied), Toast.LENGTH_SHORT).show()
             }
         }

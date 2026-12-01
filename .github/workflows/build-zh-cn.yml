@@ -169,13 +169,14 @@ jobs:
           - 架构：仅构建 \`arm64-v8a\`
           - 签名：已使用通用发行签名证书签名，并通过 \`apksigner verify\` 校验
           - 汉化范围：完整提取并汉化 \`values-zh-rCN/strings.xml\`（共 156 项词条），覆盖全部界面文案、弹窗与错误提示
-          - 核心优化与引擎升级：升级 AGP 9.4.1 / Gradle 9.8.1 / SDK 37、GeckoView 160、新版 \`sqlcipher-android\` 4.21.0（原生支持 16 KB 页对齐）；修复数据库随机 AES-GCM 密钥加密与旧库迁移、搜索关键词 URL 编码、编辑页图标丢失、Profiles 页深色主题与删空保护、ONNX 模型后台异步加载等原包问题
+          - 核心优化与引擎升级：升级 AGP 9.4.1 / Gradle 9.8.1 / SDK 37、GeckoView 160、新版 \`sqlcipher-android\` 4.21.0（原生支持 16 KB 页对齐），并将 Kotlin / Compose BOM / Room / ONNX Runtime / CameraX 等基础库升级至当前稳定版；使用 Android Keystore AES-GCM 封装随机数据库密钥（不保留旧版数据库兼容，需全新安装）；同步 Desktop UA 至 Firefox/160.0，关闭 Gecko 电池 API 与遥测上传，修复搜索关键词 URL 编码、编辑页图标丢失、Profiles 页深色主题与删空保护、ONNX 模型后台异步加载等原包问题
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
             gh release create "$TAG" "$APK" \
+              --target "${{ github.sha }}" \
               --title "Lumina v${{ steps.meta.outputs.version }} 简体中文版 (arm64-v8a)" \
               --notes "$NOTES"
           fi
