@@ -81,6 +81,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.lumina.core.LuminaRepository
 import com.example.lumina.core.database.LuminaInfo
 import com.example.lumina.features.new_lumina.NewLuminaUiState
+import com.example.lumina.features.new_lumina.validateLuminaForm
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -137,12 +138,9 @@ class EditLuminaViewModel @Inject constructor(
 
     fun onSave(onSuccess: () -> Unit) {
         val state = _uiState.value
-        if (state.name.isBlank()) {
-            _uiState.update { it.copy(error = "You have to put a name") }
-            return
-        }
-        if (state.url.isBlank() || state.url == "https://") {
-            _uiState.update { it.copy(error = "You have to put a website URL") }
+        val validationError = validateLuminaForm(state.name, state.url)
+        if (validationError != null) {
+            _uiState.update { it.copy(error = validationError) }
             return
         }
 

@@ -33,10 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lumina.R
 import com.example.lumina.features.new_lumina.NewLuminaUiState
 import com.example.lumina.ui.theme.LuminaTheme
 
@@ -92,7 +94,7 @@ fun AdvancedOptionsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                "Advanced Options",
+                stringResource(R.string.advanced_options_title),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -100,7 +102,7 @@ fun AdvancedOptionsScreen(
             )
 
             // --- Antifingerprinting Section ---
-            SectionTitle("ANTIFINGERPRINTING")
+            SectionTitle(stringResource(R.string.section_antifingerprinting))
             AntifingerprintingToggles(
                 afpState = uiState,
                 onAfpEnabledChange = onAfpEnabledChange,
@@ -115,20 +117,20 @@ fun AdvancedOptionsScreen(
                 onDisablePaymentChange = onDisablePaymentChange,
                 onDisableJavascriptChange = onDisableJavascriptChange
             )
-            HelpText("Lumina has many antifingerprinting measures. Some websites may not be compatible with some of these measures enabled.")
+            HelpText(stringResource(R.string.afp_help_compatibility))
             Spacer(modifier = Modifier.height(8.dp))
-            HelpText("If you're encountering issues with Cloudflare, try disabling \"Spoof system locale\"")
+            HelpText(stringResource(R.string.afp_help_cloudflare))
             Spacer(modifier = Modifier.height(24.dp))
 
             // --- WebRTC Section ---
-            SectionTitle("WEBRTC")
+            SectionTitle(stringResource(R.string.section_webrtc))
             ToggleRow(
-                text = "Disable WebRTC",
+                text = stringResource(R.string.webrtc_disable),
                 checked = uiState.isWebRtcDisabled,
                 onCheckedChange = onWebRtcDisabledChange
             )
             HelpText(
-                "WARNING: Lumina disables WebRTC by default, as enabling WebRTC will leak your real IP address. Unchecking this option will reveal your IP address to any website that uses WebRTC.",
+                stringResource(R.string.webrtc_warning),
                 color = Color.Gray
             )
             Spacer(modifier = Modifier.height(24.dp))
@@ -158,67 +160,67 @@ fun AntifingerprintingToggles(
             .background(Color(0xFF1C1C1E))
     ) {
         ToggleRowInternal(
-            text = "Antifingerprinting Enabled",
+            text = stringResource(R.string.afp_enabled),
             checked = afpState.afpEnabled,
             onCheckedChange = onAfpEnabledChange,
             enabled = true
         )
         ToggleRowInternal(
-            text = "Randomize User Agent",
+            text = stringResource(R.string.afp_randomize_ua),
             checked = afpState.randomizeUserAgent,
             onCheckedChange = onRandomizeUserAgentChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Spoof system locale",
+            text = stringResource(R.string.afp_spoof_locale),
             checked = afpState.spoofLocale,
             onCheckedChange = onSpoofLocaleChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Spoof system timezone",
+            text = stringResource(R.string.afp_spoof_timezone),
             checked = afpState.spoofTimezone,
             onCheckedChange = onSpoofTimezoneChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Randomize Canvas",
+            text = stringResource(R.string.afp_randomize_canvas),
             checked = afpState.randomizeCanvas,
             onCheckedChange = onRandomizeCanvasChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Disable AudioContext",
+            text = stringResource(R.string.afp_disable_audiocontext),
             checked = afpState.disableAudioContext,
             onCheckedChange = onDisableAudioContextChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Disable WebGL",
+            text = stringResource(R.string.afp_disable_webgl),
             checked = afpState.disableWebGl,
             onCheckedChange = onDisableWebGlChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Randomize Screen Dimensions",
+            text = stringResource(R.string.afp_randomize_screen),
             checked = afpState.randomizeScreen,
             onCheckedChange = onRandomizeScreenChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Spoof Hardware Info",
+            text = stringResource(R.string.afp_spoof_hardware),
             checked = afpState.spoofHardware,
             onCheckedChange = onSpoofHardwareChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Disable Payment APIs",
+            text = stringResource(R.string.afp_disable_payment),
             checked = afpState.disablePayment,
             onCheckedChange = onDisablePaymentChange,
             enabled = afpState.afpEnabled
         )
         ToggleRowInternal(
-            text = "Disable JavaScript",
+            text = stringResource(R.string.afp_disable_js),
             checked = afpState.disableJavascript,
             onCheckedChange = onDisableJavascriptChange,
             showHorizontalDivider = false,
@@ -236,7 +238,7 @@ fun AdvancedOptionsTopAppBar(onNavigateBack: () -> Unit) {
             IconButton(onClick = onNavigateBack) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.action_back),
                     tint = Color.White
                 )
             }

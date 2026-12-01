@@ -1,3 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lumina</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_create">Create</string>
+
+    <!-- Profiles -->
+    <string name="default_profile_name">Default</string>
+    <string name="add_profile">Add Profile</string>
+    <string name="new_profile">New Profile</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="profile_name">Profile Name</string>
+    <string name="profile_current_suffix"> (Current)</string>
+    <string name="delete_profile">Delete Profile</string>
+
+    <!-- Home Screen -->
+    <string name="home_action_select">Select</string>
+    <string name="home_action_scan_qr">Scan QR</string>
+    <string name="home_action_add_lumina">Add Lumina</string>
+    <string name="home_action_profiles">Profiles</string>
+    <string name="home_action_settings">Settings</string>
+    <string name="home_selected_count">%1$d selected</string>
+    <string name="home_item_selected">Selected</string>
+    <string name="exit_dialog_title">Close Session?</string>
+    <string name="exit_dialog_message">Exiting will trigger an immediate purge of all session data, including history, cookies, and temporary site configurations.</string>
+    <string name="exit_dialog_stay">Stay</string>
+    <string name="exit_dialog_exit">Exit</string>
+
+    <!-- New / Edit Lumina -->
+    <string name="new_lumina_title">New Lumina</string>
+    <string name="edit_lumina_title">Edit Lumina</string>
+    <string name="section_website">WEBSITE</string>
+    <string name="website_name_placeholder">Name</string>
+    <string name="website_url_placeholder">URL</string>
+    <string name="section_icon_theme">ICON &amp; THEME</string>
+    <string name="pick_a_color">Pick a color</string>
+    <string name="advanced_options_title">Advanced Options</string>
+    <string name="open_advanced_options">Open Advanced Options</string>
+    <string name="error_empty_name">You have to put a name</string>
+    <string name="error_empty_url">You have to put a website URL</string>
+    <string name="error_no_profile">No profile selected</string>
+    <string name="error_saving">Error saving: %1$s</string>
+
+    <!-- Advanced Options -->
+    <string name="section_antifingerprinting">ANTIFINGERPRINTING</string>
+    <string name="afp_enabled">Antifingerprinting Enabled</string>
+    <string name="afp_randomize_ua">Randomize User Agent</string>
+    <string name="afp_spoof_locale">Spoof system locale</string>
+    <string name="afp_spoof_timezone">Spoof system timezone</string>
+    <string name="afp_randomize_canvas">Randomize Canvas</string>
+    <string name="afp_disable_audiocontext">Disable AudioContext</string>
+    <string name="afp_disable_webgl">Disable WebGL</string>
+    <string name="afp_randomize_screen">Randomize Screen Dimensions</string>
+    <string name="afp_spoof_hardware">Spoof Hardware Info</string>
+    <string name="afp_disable_payment">Disable Payment APIs</string>
+    <string name="afp_disable_js">Disable JavaScript</string>
+    <string name="afp_help_compatibility">Lumina has many antifingerprinting measures. Some websites may not be compatible with some of these measures enabled.</string>
+    <string name="afp_help_cloudflare">If you\'re encountering issues with Cloudflare, try disabling \"Spoof system locale\"</string>
+    <string name="section_webrtc">WEBRTC</string>
+    <string name="webrtc_disable">Disable WebRTC</string>
+    <string name="webrtc_warning">WARNING: Lumina disables WebRTC by default, as enabling WebRTC will leak your real IP address. Unchecking this option will reveal your IP address to any website that uses WebRTC.</string>
+
+    <!-- QR Scanner -->
+    <string name="qr_scan_title">Scan QR Code</string>
+    <string name="qr_scan_not_url">Failed: Scanned code is not a URL.</string>
+    <string name="qr_camera_permission_required">Camera permission is required to scan QR codes.</string>
+    <string name="qr_grant_permission">Grant Permission</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_network">NETWORK</string>
+    <string name="settings_dns_provider">DNS Provider</string>
+    <string name="dns_system">System</string>
+    <string name="dns_custom">Custom</string>
+    <string name="settings_custom_dns_endpoint">Custom DNS Endpoint</string>
+    <string name="settings_section_search">SEARCH</string>
+    <string name="settings_search_engine">Search Engine</string>
+    <string name="search_engine_brave">Brave Search</string>
+    <string name="settings_section_security">SECURITY</string>
+    <string name="settings_safe_browsing">Safe Browsing (Google API)</string>
+    <string name="settings_offline_phishing">Offline AI Phishing Protection</string>
+    <string name="settings_security_description">Safe Browsing requires an internet connection to verify URLs. Offline AI protection runs locally on your device for maximum privacy.</string>
+    <string name="settings_section_privacy">PRIVACY</string>
+    <string name="settings_auto_close_tabs">Auto-Close Inactive Tabs</string>
+    <string name="auto_close_never">Never</string>
+    <string name="auto_close_1_min">1 Minute</string>
+    <string name="auto_close_5_min">5 Minutes</string>
+    <string name="auto_close_30_min">30 Minutes</string>
+    <string name="auto_close_1_hour">1 Hour</string>
+
+    <!-- Browser -->
+    <string name="browser_close">Close Browser</string>
+    <string name="browser_secure_connection">Secure Connection</string>
+    <string name="browser_unsecured_connection">Unsecured Connection</string>
+    <string name="browser_search_placeholder">Search or enter address</string>
+    <string name="browser_clear">Clear</string>
+    <string name="browser_search">Search</string>
+    <string name="browser_reload">Reload</string>
+
+    <!-- Phishing Warning -->
+    <string name="phishing_title">Deceptive Site Detected</string>
+    <string name="phishing_message">Lumina\'s local AI has flagged this URL as a potential phishing threat:\n%1$s</string>
+    <string name="phishing_description">This site may be designed to trick you into revealing personal or financial information by mimicking a trusted service.</string>
+    <string name="phishing_cancel">Get Me Out of Here</string>
+    <string name="phishing_proceed">I trust this site, proceed anyway</string>
+
+    <!-- Insecure Connection Warning -->
+    <string name="insecure_title">Insecure Connection</string>
+    <string name="insecure_message">You are attempting to visit an insecure website:\n%1$s</string>
+    <string name="insecure_description">Attackers might be trying to steal your information (for example, passwords, messages, or credit cards) if you continue.</string>
+    <string name="insecure_cancel">Back to Safety</string>
+    <string name="insecure_proceed">I understand the risks, proceed anyway</string>
+
+    <!-- Browser Errors -->
+    <string name="browser_try_again">Try again</string>
+    <string name="err_unknown_host_title">This site can\'t be reached</string>
+    <string name="err_unknown_host_desc">The server\'s IP address could not be found. Check your internet connection or try running a connectivity check.</string>
+    <string name="err_connection_refused_title">Unable to connect</string>
+    <string name="err_connection_refused_desc">The connection was refused. The site might be temporarily down or you might be experiencing network issues.</string>
+    <string name="err_net_timeout_title">Connection timed out</string>
+    <string name="err_net_timeout_desc">The site took too long to respond. Try reloading the page or check your internet connection.</string>
+    <string name="err_net_interrupt_title">Connection interrupted</string>
+    <string name="err_net_interrupt_desc">The network connection was lost during the page load.</string>
+    <string name="err_net_reset_title">Connection reset</string>
+    <string name="err_net_reset_desc">The connection was reset by the server.</string>
+    <string name="err_proxy_refused_title">Proxy connection failed</string>
+    <string name="err_proxy_refused_desc">The proxy server is refusing connections. Check your proxy settings.</string>
+    <string name="err_malformed_uri_title">Invalid URL</string>
+    <string name="err_malformed_uri_desc">The address you entered is not valid.</string>
+    <string name="err_unknown_protocol_title">Unknown Protocol</string>
+    <string name="err_unknown_protocol_desc">The address uses a protocol that is not supported or recognized.</string>
+    <string name="err_redirect_loop_title">Too many redirects</string>
+    <string name="err_redirect_loop_desc">The page isn\'t working. This site has a redirect loop.</string>
+    <string name="err_offline_title">No internet connection</string>
+    <string name="err_offline_desc">Your device is offline. Connect to the internet and try again.</string>
+    <string name="err_not_found_title">404 Not Found</string>
+    <string name="err_not_found_desc">The file or page you are looking for could not be found.</string>
+    <string name="err_https_only_title">HTTPS-Only Mode</string>
+    <string name="err_https_only_desc">This site does not support a secure connection, and HTTPS-Only Mode is enabled.</string>
+    <string name="err_ssl_title">Security connection failed</string>
+    <string name="err_ssl_desc">A secure connection could not be established. This could be due to an invalid certificate or a security risk.</string>
+    <string name="err_bad_cert_title">Your connection is not private</string>
+    <string name="err_bad_cert_desc">Attackers might be trying to steal your information (for example, passwords, messages, or credit cards).</string>
+    <string name="err_sb_phishing_title">Deceptive site ahead</string>
+    <string name="err_sb_phishing_desc">Attackers on this site might trick you into doing something dangerous like installing software or revealing your personal information.</string>
+    <string name="err_sb_malware_title">Site contains malware</string>
+    <string name="err_sb_malware_desc">Attackers on this site might attempt to install dangerous programs on your device that steal or delete your information.</string>
+    <string name="err_sb_unwanted_title">Site contains harmful apps</string>
+    <string name="err_sb_unwanted_desc">Attackers on this site might try to trick you into installing programs that harm your browsing experience.</string>
+    <string name="err_sb_harmful_title">Harmful site ahead</string>
+    <string name="err_sb_harmful_desc">This site has been reported as harmful. It might attempt to install dangerous software or reveal your personal information.</string>
+    <string name="err_generic_title">Something went wrong</string>
+    <string name="err_generic_desc">An unexpected error occurred while loading the page.</string>
+    <string name="err_generic_code">ERR_FAILED (Code: %1$d)</string>
+
+    <!-- Connection Info Dialog -->
+    <string name="conn_info_title">Connection Information</string>
+    <string name="conn_info_secure">Connection is secure</string>
+    <string name="conn_info_not_secure">Connection is not secure</string>
+    <string name="conn_info_url">URL</string>
+    <string name="conn_info_secure_desc">Your information (for example, passwords or credit card numbers) is private when it is sent to this site.</string>
+    <string name="conn_info_not_secure_desc">You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers.</string>
+    <string name="conn_info_cert_details">Certificate Details</string>
+    <string name="conn_info_cert_subject">Subject</string>
+    <string name="conn_info_cert_issuer">Issuer</string>
+    <string name="conn_info_cert_valid_from">Valid From</string>
+    <string name="conn_info_cert_valid_until">Valid Until</string>
+    <string name="conn_info_cert_algorithm">Algorithm</string>
+    <string name="conn_info_cert_unavailable">No detailed certificate information available</string>
 </resources>

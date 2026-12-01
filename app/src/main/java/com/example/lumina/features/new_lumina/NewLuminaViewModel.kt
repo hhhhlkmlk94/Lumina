@@ -22,6 +22,22 @@ import java.nio.charset.StandardCharsets
 import javax.inject.Inject
 
 /**
+ * Structured validation and persistence errors for the New/Edit Lumina forms.
+ */
+sealed interface LuminaFormError {
+    data object EmptyName : LuminaFormError
+    data object EmptyUrl : LuminaFormError
+    data object NoProfileSelected : LuminaFormError
+    data class SaveFailed(val detail: String?) : LuminaFormError
+}
+
+internal fun validateLuminaForm(name: String, url: String): LuminaFormError? {
+    if (name.isBlank()) return LuminaFormError.EmptyName
+    if (url.isBlank() || url == "https://") return LuminaFormError.EmptyUrl
+    return null
+}
+
+/**
  * UI State for the New Lumina screen.
  */
 data class NewLuminaUiState(
@@ -42,7 +58,7 @@ data class NewLuminaUiState(
     val disablePayment: Boolean = true,
     val disableJavascript: Boolean = false,
     val isSaving: Boolean = false,
-    val error: String? = null
+    val error: LuminaFormError? = null
 )
 
 /**
@@ -86,12 +102,9 @@ class NewLuminaViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isSaving) return
 
-        if (state.name.isBlank()) {
-            _uiState.update { it.copy(error = "You have to put a name") }
-            return
-        }
-        if (state.url.isBlank() || state.url == "https://") {
-            _uiState.update { it.copy(error = "You have to put a website URL") }
+        val validationError = validateLuminaForm(state.name, state.url)
+        if (validationError != null) {
+            _uiState.update { it.copy(error = validationError) }
             return
         }
 
@@ -99,8 +112,11 @@ class NewLuminaViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val profileId = profileManager.getCurrentProfileId().first() 
-                    ?: throw IllegalStateException("No profile selected")
+                val profileId = profileManager.getCurrentProfileId().first()
+                if (profileId == null) {
+                    _uiState.update { it.copy(error = LuminaFormError.NoProfileSelected, isSaving = false) }
+                    return@launch
+                }
                 
                 val luminaInfo = LuminaInfo(
                     profileId = profileId,
@@ -124,7 +140,7 @@ class NewLuminaViewModel @Inject constructor(
                 repository.insertLumina(luminaInfo)
                 onSuccess()
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Error saving: ${e.message}", isSaving = false) }
+                _uiState.update { it.copy(error = LuminaFormError.SaveFailed(e.message), isSaving = false) }
             }
         }
     }

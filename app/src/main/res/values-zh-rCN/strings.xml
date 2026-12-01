@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lumina</string>
+
+    <!-- 通用 -->
+    <string name="action_back">返回</string>
+    <string name="action_close">关闭</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_create">创建</string>
+
+    <!-- 配置文件 -->
+    <string name="default_profile_name">默认</string>
+    <string name="add_profile">新建配置文件</string>
+    <string name="new_profile">新建配置文件</string>
+    <string name="edit_profile">编辑配置文件</string>
+    <string name="profile_name">配置名称</string>
+    <string name="profile_current_suffix">（当前）</string>
+    <string name="delete_profile">删除配置文件</string>
+
+    <!-- 主页 -->
+    <string name="home_action_select">多选</string>
+    <string name="home_action_scan_qr">扫描二维码</string>
+    <string name="home_action_add_lumina">新建 Lumina</string>
+    <string name="home_action_profiles">配置文件</string>
+    <string name="home_action_settings">设置</string>
+    <string name="home_selected_count">已选择 %1$d 项</string>
+    <string name="home_item_selected">已选中</string>
+    <string name="exit_dialog_title">关闭会话？</string>
+    <string name="exit_dialog_message">退出将立即清除所有会话数据，包括浏览历史、Cookie 和临时站点配置。</string>
+    <string name="exit_dialog_stay">留下</string>
+    <string name="exit_dialog_exit">退出</string>
+
+    <!-- 新建 / 编辑 Lumina -->
+    <string name="new_lumina_title">新建 Lumina</string>
+    <string name="edit_lumina_title">编辑 Lumina</string>
+    <string name="section_website">网站信息</string>
+    <string name="website_name_placeholder">名称</string>
+    <string name="website_url_placeholder">网址</string>
+    <string name="section_icon_theme">图标与主题</string>
+    <string name="pick_a_color">选择颜色</string>
+    <string name="advanced_options_title">高级选项</string>
+    <string name="open_advanced_options">打开高级选项</string>
+    <string name="error_empty_name">请输入名称</string>
+    <string name="error_empty_url">请输入网站地址</string>
+    <string name="error_no_profile">未选择配置文件</string>
+    <string name="error_saving">保存失败：%1$s</string>
+
+    <!-- 高级选项 -->
+    <string name="section_antifingerprinting">防指纹追踪</string>
+    <string name="afp_enabled">启用防指纹追踪</string>
+    <string name="afp_randomize_ua">随机化 User-Agent</string>
+    <string name="afp_spoof_locale">伪装系统语言区域</string>
+    <string name="afp_spoof_timezone">伪装系统时区</string>
+    <string name="afp_randomize_canvas">随机化 Canvas 指纹</string>
+    <string name="afp_disable_audiocontext">禁用 AudioContext</string>
+    <string name="afp_disable_webgl">禁用 WebGL</string>
+    <string name="afp_randomize_screen">随机化屏幕尺寸</string>
+    <string name="afp_spoof_hardware">伪装硬件信息</string>
+    <string name="afp_disable_payment">禁用支付接口 (Payment API)</string>
+    <string name="afp_disable_js">禁用 JavaScript</string>
+    <string name="afp_help_compatibility">Lumina 内置多项防指纹追踪措施。启用其中部分防护后，某些网站可能会出现兼容性问题。</string>
+    <string name="afp_help_cloudflare">如果在使用 Cloudflare 验证时遇到问题，请尝试关闭“伪装系统语言区域”。</string>
+    <string name="section_webrtc">WEBRTC</string>
+    <string name="webrtc_disable">禁用 WebRTC</string>
+    <string name="webrtc_warning">警告：Lumina 默认禁用 WebRTC，因为启用 WebRTC 会泄露您的真实 IP 地址。关闭此开关将向所有使用 WebRTC 的网站暴露您的 IP 地址。</string>
+
+    <!-- 二维码扫描 -->
+    <string name="qr_scan_title">扫描二维码</string>
+    <string name="qr_scan_not_url">识别失败：扫描的二维码不是有效的网址。</string>
+    <string name="qr_camera_permission_required">需要相机权限才能扫描二维码。</string>
+    <string name="qr_grant_permission">授予权限</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_section_network">网络</string>
+    <string name="settings_dns_provider">DNS 服务商</string>
+    <string name="dns_system">系统默认</string>
+    <string name="dns_custom">自定义</string>
+    <string name="settings_custom_dns_endpoint">自定义 DNS 端点 (DoH)</string>
+    <string name="settings_section_search">搜索</string>
+    <string name="settings_search_engine">搜索引擎</string>
+    <string name="search_engine_brave">Brave 搜索</string>
+    <string name="settings_section_security">安全</string>
+    <string name="settings_safe_browsing">安全浏览（Google API）</string>
+    <string name="settings_offline_phishing">离线 AI 防钓鱼保护</string>
+    <string name="settings_security_description">安全浏览需要联网校验网址；离线 AI 防护完全在本地设备运行，最大限度保护您的隐私。</string>
+    <string name="settings_section_privacy">隐私</string>
+    <string name="settings_auto_close_tabs">自动关闭闲置标签页</string>
+    <string name="auto_close_never">从不</string>
+    <string name="auto_close_1_min">1 分钟</string>
+    <string name="auto_close_5_min">5 分钟</string>
+    <string name="auto_close_30_min">30 分钟</string>
+    <string name="auto_close_1_hour">1 小时</string>
+
+    <!-- 浏览器 -->
+    <string name="browser_close">关闭浏览器</string>
+    <string name="browser_secure_connection">安全连接</string>
+    <string name="browser_unsecured_connection">非安全连接</string>
+    <string name="browser_search_placeholder">搜索或输入网址</string>
+    <string name="browser_clear">清除</string>
+    <string name="browser_search">搜索</string>
+    <string name="browser_reload">刷新</string>
+
+    <!-- 钓鱼风险警告 -->
+    <string name="phishing_title">检测到欺诈性网站</string>
+    <string name="phishing_message">Lumina 本地 AI 已将此网址标记为潜在的钓鱼威胁：\n%1$s</string>
+    <string name="phishing_description">该网站可能通过模仿受信任的服务，诱骗您泄露个人或财务信息。</string>
+    <string name="phishing_cancel">立即离开此页面</string>
+    <string name="phishing_proceed">我信任此网站，仍要继续访问</string>
+
+    <!-- 非安全连接警告 -->
+    <string name="insecure_title">非安全连接</string>
+    <string name="insecure_message">您正尝试访问不安全的网站：\n%1$s</string>
+    <string name="insecure_description">如果您继续访问，攻击者可能会窃取您的信息（例如密码、消息或信用卡信息）。</string>
+    <string name="insecure_cancel">返回安全页面</string>
+    <string name="insecure_proceed">我了解风险，仍要继续访问</string>
+
+    <!-- 浏览器错误页 -->
+    <string name="browser_try_again">重试</string>
+    <string name="err_unknown_host_title">无法访问此网站</string>
+    <string name="err_unknown_host_desc">找不到服务器的 IP 地址。请检查您的网络连接或尝试进行网络连通性测试。</string>
+    <string name="err_connection_refused_title">无法建立连接</string>
+    <string name="err_connection_refused_desc">连接被拒绝。该网站可能暂时无法访问，或您的网络存在异常。</string>
+    <string name="err_net_timeout_title">连接超时</string>
+    <string name="err_net_timeout_desc">网站响应时间过长。请尝试重新加载页面或检查您的网络连接。</string>
+    <string name="err_net_interrupt_title">连接中断</string>
+    <string name="err_net_interrupt_desc">加载页面过程中网络连接已断开。</string>
+    <string name="err_net_reset_title">连接已重置</string>
+    <string name="err_net_reset_desc">连接被服务器重置。</string>
+    <string name="err_proxy_refused_title">代理连接失败</string>
+    <string name="err_proxy_refused_desc">代理服务器拒绝连接。请检查您的代理设置。</string>
+    <string name="err_malformed_uri_title">无效的网址</string>
+    <string name="err_malformed_uri_desc">您输入的地址格式无效。</string>
+    <string name="err_unknown_protocol_title">未知协议</string>
+    <string name="err_unknown_protocol_desc">该地址使用了不受支持或无法识别的网络协议。</string>
+    <string name="err_redirect_loop_title">重定向次数过多</string>
+    <string name="err_redirect_loop_desc">网页无法正常工作，该网站存在重定向循环。</string>
+    <string name="err_offline_title">无网络连接</string>
+    <string name="err_offline_desc">您的设备处于离线状态。请连接到互联网后重试。</string>
+    <string name="err_not_found_title">404 未找到页面</string>
+    <string name="err_not_found_desc">找不到您要访问的文件或页面。</string>
+    <string name="err_https_only_title">仅限 HTTPS 模式</string>
+    <string name="err_https_only_desc">此网站不支持安全连接，且当前已开启“仅限 HTTPS”模式。</string>
+    <string name="err_ssl_title">安全连接失败</string>
+    <string name="err_ssl_desc">无法建立安全连接，可能是由于证书无效或存在安全风险。</string>
+    <string name="err_bad_cert_title">您的连接不是私密连接</string>
+    <string name="err_bad_cert_desc">攻击者可能会试图窃取您的信息（例如密码、消息或信用卡信息）。</string>
+    <string name="err_sb_phishing_title">前方存在欺诈性网站</string>
+    <string name="err_sb_phishing_desc">此网站上的攻击者可能会诱骗您执行危险操作，例如安装恶意软件或泄露您的个人信息。</string>
+    <string name="err_sb_malware_title">网站包含恶意软件</string>
+    <string name="err_sb_malware_desc">此网站上的攻击者可能会尝试在您的设备上安装危险程序，从而窃取或删除您的信息。</string>
+    <string name="err_sb_unwanted_title">网站包含有害应用</string>
+    <string name="err_sb_unwanted_desc">此网站上的攻击者可能会诱骗您安装影响浏览体验的程序。</string>
+    <string name="err_sb_harmful_title">前方存在有害网站</string>
+    <string name="err_sb_harmful_desc">此网站已被举报为有害网站，可能会尝试安装危险软件或泄露您的个人信息。</string>
+    <string name="err_generic_title">出现异常</string>
+    <string name="err_generic_desc">加载页面时发生意外错误。</string>
+    <string name="err_generic_code">ERR_FAILED (错误代码: %1$d)</string>
+
+    <!-- 连接信息弹窗 -->
+    <string name="conn_info_title">连接信息</string>
+    <string name="conn_info_secure">连接安全</string>
+    <string name="conn_info_not_secure">连接不安全</string>
+    <string name="conn_info_url">网址</string>
+    <string name="conn_info_secure_desc">您发送至此网站的信息（例如密码或信用卡号）已加密保护。</string>
+    <string name="conn_info_not_secure_desc">请勿在此网站输入任何敏感信息（例如密码或信用卡），因为信息可能会被攻击者窃取。</string>
+    <string name="conn_info_cert_details">证书详情</string>
+    <string name="conn_info_cert_subject">使用者</string>
+    <string name="conn_info_cert_issuer">颁发者</string>
+    <string name="conn_info_cert_valid_from">有效期自</string>
+    <string name="conn_info_cert_valid_until">有效期至</string>
+    <string name="conn_info_cert_algorithm">签名算法</string>
+    <string name="conn_info_cert_unavailable">无可用证书详细信息</string>
+</resources>

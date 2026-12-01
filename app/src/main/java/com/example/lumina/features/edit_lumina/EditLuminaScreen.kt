@@ -20,10 +20,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lumina.R
 import com.example.lumina.features.new_lumina.AdvancedOptionsRow
+import com.example.lumina.features.new_lumina.FormErrorBanner
 import com.example.lumina.features.new_lumina.IconAndThemeSection
 import com.example.lumina.features.new_lumina.WebsiteInputSection
 
@@ -43,12 +46,12 @@ fun EditLuminaScreen(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.Close, "Close", tint = Color.White)
+                        Icon(Icons.Default.Close, stringResource(R.string.action_close), tint = Color.White)
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.onSave(onSuccess = onSaveLumina) }) {
-                        Icon(Icons.Default.Check, "Save", tint = Color(0xFFBB86FC))
+                        Icon(Icons.Default.Check, stringResource(R.string.action_save), tint = Color(0xFFBB86FC))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black)
@@ -64,7 +67,7 @@ fun EditLuminaScreen(
         ) {
             item {
                 Text(
-                    "Edit Lumina",
+                    stringResource(R.string.edit_lumina_title),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -73,13 +76,8 @@ fun EditLuminaScreen(
             }
 
             item {
-                if (uiState.error != null) {
-                    Text(
-                        text = uiState.error!!,
-                        color = Color.Red,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
+                uiState.error?.let { formError ->
+                    FormErrorBanner(formError)
                 }
                 WebsiteInputSection(
                     name = uiState.name,

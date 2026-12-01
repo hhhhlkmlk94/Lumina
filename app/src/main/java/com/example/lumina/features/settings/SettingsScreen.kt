@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lumina.R
 import com.example.lumina.core.AutoCloseTimeout
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,14 +85,17 @@ fun SettingsScreen(
     }
 
     val focusManager = LocalFocusManager.current
+    val dnsOptionPairs = viewModel.dnsOptions.map { it to dnsProviderLabel(it) }
+    val searchEngineOptionPairs = viewModel.searchEngineOptions.map { it to searchEngineLabel(it) }
+    val autoCloseOptionPairs = viewModel.autoCloseOptions.map { it to autoCloseLabel(it) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings", color = Color.White) },
+                title = { Text(stringResource(R.string.settings_title), color = Color.White) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black)
@@ -106,7 +111,7 @@ fun SettingsScreen(
         ) {
             item {
                 Text(
-                    "Settings",
+                    stringResource(R.string.settings_title),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -115,18 +120,18 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "NETWORK") {
+                SettingsSection(title = stringResource(R.string.settings_section_network)) {
                     SettingsDropdownItem(
-                        label = "DNS Provider",
+                        label = stringResource(R.string.settings_dns_provider),
                         currentValue = selectedDns,
-                        options = viewModel.dnsOptions,
+                        options = dnsOptionPairs,
                         onOptionSelected = viewModel::setDnsProvider
                     )
                     
                     if (selectedDns == "Custom") {
                         HorizontalDivider(color = Color(0xFF3A3A3C), thickness = 0.5.dp)
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Custom DNS Endpoint", color = Color.Gray, fontSize = 12.sp)
+                            Text(stringResource(R.string.settings_custom_dns_endpoint), color = Color.Gray, fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(8.dp))
                             BasicTextField(
                                 value = localCustomDnsUri,
@@ -155,11 +160,11 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "SEARCH") {
+                SettingsSection(title = stringResource(R.string.settings_section_search)) {
                     SettingsDropdownItem(
-                        label = "Search Engine",
+                        label = stringResource(R.string.settings_search_engine),
                         currentValue = selectedSearchEngine,
-                        options = viewModel.searchEngineOptions,
+                        options = searchEngineOptionPairs,
                         onOptionSelected = viewModel::setSearchEngine
                     )
                 }
@@ -167,21 +172,21 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "SECURITY") {
+                SettingsSection(title = stringResource(R.string.settings_section_security)) {
                     SettingsToggleItem(
-                        label = "Safe Browsing (Google API)",
+                        label = stringResource(R.string.settings_safe_browsing),
                         checked = safeBrowsingEnabled,
                         onCheckedChange = viewModel::setSafeBrowsingEnabled
                     )
                     HorizontalDivider(color = Color(0xFF3A3A3C), thickness = 0.5.dp)
                     SettingsToggleItem(
-                        label = "Offline AI Phishing Protection",
+                        label = stringResource(R.string.settings_offline_phishing),
                         checked = localPhishingModelEnabled,
                         onCheckedChange = viewModel::setLocalPhishingModelEnabled
                     )
                 }
                 Text(
-                    "Safe Browsing requires an internet connection to verify URLs. Offline AI protection runs locally on your device for maximum privacy.",
+                    stringResource(R.string.settings_security_description),
                     color = Color.Gray,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
@@ -191,11 +196,11 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "PRIVACY") {
+                SettingsSection(title = stringResource(R.string.settings_section_privacy)) {
                     SettingsDropdownItem(
-                        label = "Auto-Close Inactive Tabs",
+                        label = stringResource(R.string.settings_auto_close_tabs),
                         currentValue = selectedAutoCloseName,
-                        options = viewModel.autoCloseOptions,
+                        options = autoCloseOptionPairs,
                         onOptionSelected = viewModel::setAutoCloseTimeout
                     )
                 }
@@ -203,6 +208,29 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun dnsProviderLabel(key: String): String = when (key) {
+    "System" -> stringResource(R.string.dns_system)
+    "Custom" -> stringResource(R.string.dns_custom)
+    else -> key
+}
+
+@Composable
+private fun searchEngineLabel(key: String): String = when (key) {
+    "Brave Search" -> stringResource(R.string.search_engine_brave)
+    else -> key
+}
+
+@Composable
+private fun autoCloseLabel(key: String): String = when (key) {
+    AutoCloseTimeout.Never.name -> stringResource(R.string.auto_close_never)
+    AutoCloseTimeout.OneMinute.name -> stringResource(R.string.auto_close_1_min)
+    AutoCloseTimeout.FiveMinutes.name -> stringResource(R.string.auto_close_5_min)
+    AutoCloseTimeout.ThirtyMinutes.name -> stringResource(R.string.auto_close_30_min)
+    AutoCloseTimeout.OneHour.name -> stringResource(R.string.auto_close_1_hour)
+    else -> key
 }
 
 @Composable
@@ -261,10 +289,11 @@ fun SettingsToggleItem(
 fun SettingsDropdownItem(
     label: String,
     currentValue: String,
-    options: List<String>,
+    options: List<Pair<String, String>>,
     onOptionSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val currentDisplayLabel = options.find { it.first == currentValue }?.second ?: currentValue
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -281,7 +310,7 @@ fun SettingsDropdownItem(
         ) {
             Column {
                 Text(label, color = Color.White, fontSize = 16.sp)
-                Text(currentValue, color = Color.Gray, fontSize = 14.sp)
+                Text(currentDisplayLabel, color = Color.Gray, fontSize = 14.sp)
             }
             Icon(
                 Icons.AutoMirrored.Filled.ArrowForwardIos,
@@ -296,7 +325,7 @@ fun SettingsDropdownItem(
             onDismissRequest = { expanded = false },
             modifier = Modifier.background(Color(0xFF2C2C2E))
         ) {
-            options.forEach { option ->
+            options.forEach { (optionKey, optionLabel) ->
                 DropdownMenuItem(
                     text = {
                         Row(
@@ -304,8 +333,8 @@ fun SettingsDropdownItem(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(option, color = Color.White)
-                            if (option == currentValue) {
+                            Text(optionLabel, color = Color.White)
+                            if (optionKey == currentValue) {
                                 Icon(
                                     Icons.Default.Check,
                                     null,
@@ -316,11 +345,11 @@ fun SettingsDropdownItem(
                         }
                     },
                     onClick = {
-                        onOptionSelected(option)
+                        onOptionSelected(optionKey)
                         expanded = false
                     }
                 )
-                if (option != options.last()) {
+                if (optionKey != options.last().first) {
                     HorizontalDivider(color = Color(0xFF3A3A3C), thickness = 0.5.dp)
                 }
             }

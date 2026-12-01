@@ -30,8 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.lumina.R
 import com.example.lumina.core.database.Profile
 
 /**
@@ -62,7 +64,7 @@ fun ProfilesScreen(
                 profileNameInput = ""
                 showAddDialog = true 
             }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Profile")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_profile))
             }
         }
     ) { paddingValues ->
@@ -71,12 +73,12 @@ fun ProfilesScreen(
             if (showAddDialog) {
                 AlertDialog(
                     onDismissRequest = { showAddDialog = false },
-                    title = { Text("New Profile") },
+                    title = { Text(stringResource(R.string.new_profile)) },
                     text = {
                         TextField(
                             value = profileNameInput,
                             onValueChange = { profileNameInput = it },
-                            label = { Text("Profile Name") }
+                            label = { Text(stringResource(R.string.profile_name)) }
                         )
                     },
                     confirmButton = {
@@ -89,12 +91,12 @@ fun ProfilesScreen(
                                 }
                             }
                         ) {
-                            Text("Create")
+                            Text(stringResource(R.string.action_create))
                         }
                     },
                     dismissButton = {
                         Button(onClick = { showAddDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.action_cancel))
                         }
                     }
                 )
@@ -104,12 +106,12 @@ fun ProfilesScreen(
             editingProfile?.let { profile ->
                 AlertDialog(
                     onDismissRequest = { editingProfile = null },
-                    title = { Text("Edit Profile") },
+                    title = { Text(stringResource(R.string.edit_profile)) },
                     text = {
                         TextField(
                             value = profileNameInput,
                             onValueChange = { profileNameInput = it },
-                            label = { Text("Profile Name") }
+                            label = { Text(stringResource(R.string.profile_name)) }
                         )
                     },
                     confirmButton = {
@@ -122,12 +124,12 @@ fun ProfilesScreen(
                                 }
                             }
                         ) {
-                            Text("Save")
+                            Text(stringResource(R.string.action_save))
                         }
                     },
                     dismissButton = {
                         Button(onClick = { editingProfile = null }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.action_cancel))
                         }
                     }
                 )
@@ -187,10 +189,10 @@ fun ProfileListItem(
             modifier = Modifier.weight(1f)
         )
         if (isCurrent) {
-            Text(" (Current)", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.profile_current_suffix), style = MaterialTheme.typography.bodySmall)
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Default.Delete, contentDescription = "Delete Profile")
+            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete_profile))
         }
     }
 }

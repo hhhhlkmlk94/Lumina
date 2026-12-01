@@ -2,6 +2,7 @@ package com.example.lumina.core
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.lumina.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,7 +59,7 @@ class ProfileManager @Inject constructor(
         initializationMutex.withLock {
             val profiles = profileRepository.getProfiles().first()
             if (profiles.isEmpty()) {
-                val newProfile = profileRepository.createProfile("Default")
+                val newProfile = profileRepository.createProfile(context.getString(R.string.default_profile_name))
                 setCurrentProfile(newProfile.id)
             } else if (currentProfileId.value == null) {
                 // If profiles exist but none is selected, select the first one

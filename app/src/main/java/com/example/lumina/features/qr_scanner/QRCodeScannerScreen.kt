@@ -38,12 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.example.lumina.R
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -72,7 +74,7 @@ fun QRCodeScannerScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Scan QR Code",
+                        stringResource(R.string.qr_scan_title),
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp,
                         color = Color.White
@@ -83,7 +85,7 @@ fun QRCodeScannerScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.action_close),
                             tint = Color(0xFFBB86FC)
                         )
                     }
@@ -104,7 +106,7 @@ fun QRCodeScannerScreen(
                     if (Patterns.WEB_URL.matcher(qrCodeValue).matches()) {
                         onUrlScanned(qrCodeValue)
                     } else {
-                        Toast.makeText(context, "Failed: Scanned code is not a URL.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.qr_scan_not_url), Toast.LENGTH_LONG).show()
                         onNavigateBack() // Navigate back on failure
                     }
                 }
@@ -167,13 +169,13 @@ fun QRCodeScannerView(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    "Camera permission is required to scan QR codes.",
+                    stringResource(R.string.qr_camera_permission_required),
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(16.dp)
                 )
                 Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                    Text("Grant Permission")
+                    Text(stringResource(R.string.qr_grant_permission))
                 }
             }
         }

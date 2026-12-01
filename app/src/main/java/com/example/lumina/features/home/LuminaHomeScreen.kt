@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.example.lumina.R
 import com.example.lumina.core.database.LuminaInfo
 import com.example.lumina.core.utils.IconUtils
 
@@ -202,7 +204,7 @@ fun ForensicExitDialog(
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 Text(
-                    text = "Close Session?",
+                    text = stringResource(R.string.exit_dialog_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
@@ -212,7 +214,7 @@ fun ForensicExitDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 
                 Text(
-                    text = "Exiting will trigger an immediate purge of all session data, including history, cookies, and temporary site configurations.",
+                    text = stringResource(R.string.exit_dialog_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.7f),
                     textAlign = TextAlign.Justify
@@ -228,7 +230,7 @@ fun ForensicExitDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Stay", color = Color.White)
+                        Text(stringResource(R.string.exit_dialog_stay), color = Color.White)
                     }
                     
                     Button(
@@ -239,7 +241,7 @@ fun ForensicExitDialog(
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Exit", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.exit_dialog_exit), color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -259,7 +261,7 @@ fun HomeTopAppBar(
     TopAppBar(
         title = {
             Text(
-                "Lumina",
+                stringResource(R.string.app_name),
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 color = Color.White
@@ -269,35 +271,35 @@ fun HomeTopAppBar(
             IconButton(onClick = onToggleSelectionMode) {
                 Icon(
                     Icons.Default.SelectAll,
-                    contentDescription = "Select",
+                    contentDescription = stringResource(R.string.home_action_select),
                     tint = Color(0xFFBB86FC)
                 )
             }
             IconButton(onClick = onNavigateToScanner) {
                 Icon(
                     Icons.Default.QrCodeScanner,
-                    contentDescription = "Scan QR",
+                    contentDescription = stringResource(R.string.home_action_scan_qr),
                     tint = Color(0xFFBB86FC)
                 )
             }
             IconButton(onClick = onNavigateToAddLumina) {
                 Icon(
                     Icons.Default.Add,
-                    contentDescription = "Add Lumina",
+                    contentDescription = stringResource(R.string.home_action_add_lumina),
                     tint = Color(0xFFBB86FC)
                 )
             }
             IconButton(onClick = onNavigateToProfiles) {
                 Icon(
                     Icons.Default.Person,
-                    contentDescription = "Profiles",
+                    contentDescription = stringResource(R.string.home_action_profiles),
                     tint = Color(0xFFBB86FC)
                 )
             }
             IconButton(onClick = onNavigateToSettings) {
                 Icon(
                     Icons.Default.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = stringResource(R.string.home_action_settings),
                     tint = Color(0xFFBB86FC)
                 )
             }
@@ -318,7 +320,7 @@ fun SelectionTopAppBar(
     TopAppBar(
         title = {
             Text(
-                "$selectedItemCount selected",
+                stringResource(R.string.home_selected_count, selectedItemCount),
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 color = Color.White
@@ -328,7 +330,7 @@ fun SelectionTopAppBar(
             IconButton(onClick = onCancel) {
                 Icon(
                     Icons.Default.Cancel,
-                    contentDescription = "Cancel",
+                    contentDescription = stringResource(R.string.action_cancel),
                     tint = Color(0xFFBB86FC)
                 )
             }
@@ -337,7 +339,7 @@ fun SelectionTopAppBar(
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.action_delete),
                     tint = Color(0xFFBB86FC)
                 )
             }
@@ -457,7 +459,7 @@ fun LuminaItemCard(
                 )
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.home_item_selected),
                     tint = Color.White,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

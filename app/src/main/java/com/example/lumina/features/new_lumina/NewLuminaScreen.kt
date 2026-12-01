@@ -97,11 +97,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lumina.R
 
 /**
  * Composable representing the screen for creating a new Lumina instance.
@@ -143,7 +145,7 @@ fun NewLuminaScreen(
         ) {
             item {
                 Text(
-                    "New Lumina",
+                    stringResource(R.string.new_lumina_title),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -152,13 +154,8 @@ fun NewLuminaScreen(
             }
 
             item {
-                if (uiState.error != null) {
-                    Text(
-                        text = uiState.error!!,
-                        color = Color.Red,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
+                uiState.error?.let { formError ->
+                    FormErrorBanner(formError)
                 }
                 WebsiteInputSection(
                     name = uiState.name,
@@ -201,14 +198,14 @@ fun NewLuminaTopAppBar(onClose: () -> Unit, onSave: () -> Unit, saveEnabled: Boo
         title = {},
         navigationIcon = {
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, "Close", tint = Color.White)
+                Icon(Icons.Default.Close, stringResource(R.string.action_close), tint = Color.White)
             }
         },
         actions = {
             IconButton(onClick = onSave, enabled = saveEnabled) {
                 Icon(
                     Icons.Default.Check,
-                    "Save",
+                    stringResource(R.string.action_save),
                     tint = if (saveEnabled) Color(0xFFBB86FC) else Color.Gray
                 )
             }
@@ -226,6 +223,22 @@ fun NewLuminaTopAppBar(onClose: () -> Unit, onSave: () -> Unit, saveEnabled: Boo
  * @param onUrlChange Callback when URL changes.
  */
 @Composable
+fun FormErrorBanner(error: LuminaFormError) {
+    val message = when (error) {
+        LuminaFormError.EmptyName -> stringResource(R.string.error_empty_name)
+        LuminaFormError.EmptyUrl -> stringResource(R.string.error_empty_url)
+        LuminaFormError.NoProfileSelected -> stringResource(R.string.error_no_profile)
+        is LuminaFormError.SaveFailed -> stringResource(R.string.error_saving, error.detail ?: "")
+    }
+    Text(
+        text = message,
+        color = Color.Red,
+        fontSize = 14.sp,
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
+}
+
+@Composable
 fun WebsiteInputSection(
     name: String,
     url: String,
@@ -233,12 +246,12 @@ fun WebsiteInputSection(
     onUrlChange: (String) -> Unit
 ) {
     Column {
-        Text("WEBSITE", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
+        Text(stringResource(R.string.section_website), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
         Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1C1C1E))) {
             OutlinedTextField(
                 value = name,
                 onValueChange = onNameChange,
-                placeholder = { Text("Name", color = Color.Gray) },
+                placeholder = { Text(stringResource(R.string.website_name_placeholder), color = Color.Gray) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
@@ -254,7 +267,7 @@ fun WebsiteInputSection(
             OutlinedTextField(
                 value = url,
                 onValueChange = onUrlChange,
-                placeholder = { Text("URL", color = Color.Gray) },
+                placeholder = { Text(stringResource(R.string.website_url_placeholder), color = Color.Gray) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
@@ -335,9 +348,9 @@ fun IconAndThemeSection(
     }
 
     Column {
-        Text("ICON & THEME", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
+        Text(stringResource(R.string.section_icon_theme), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
         Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1C1C1E)).padding(16.dp)) {
-            Text("Pick a color", color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp))
+            Text(stringResource(R.string.pick_a_color), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp))
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -406,7 +419,7 @@ fun AdvancedOptionsRow(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text("Advanced Options", color = Color.White, fontSize = 16.sp)
-        Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, "Open Advanced Options", tint = Color.Gray, modifier = Modifier.size(16.dp))
+        Text(stringResource(R.string.advanced_options_title), color = Color.White, fontSize = 16.sp)
+        Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, stringResource(R.string.open_advanced_options), tint = Color.Gray, modifier = Modifier.size(16.dp))
     }
 }

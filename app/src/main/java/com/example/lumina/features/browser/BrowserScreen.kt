@@ -1,6 +1,7 @@
 package com.example.lumina.features.browser
 
 import android.app.Activity
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -67,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -80,6 +82,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.example.lumina.R
 import kotlinx.coroutines.delay
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
@@ -240,7 +243,7 @@ fun BrowserScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Close Browser",
+                                contentDescription = stringResource(R.string.browser_close),
                                 modifier = Modifier.size(20.dp),
                                 tint = Color.White
                             )
@@ -274,7 +277,7 @@ fun BrowserScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isSecure) Icons.Default.Lock else Icons.Default.LockOpen,
-                                            contentDescription = if (isSecure) "Secure Connection" else "Unsecured Connection",
+                                            contentDescription = if (isSecure) stringResource(R.string.browser_secure_connection) else stringResource(R.string.browser_unsecured_connection),
                                             modifier = Modifier.size(12.dp),
                                             tint = if (isSecure) Color(0xFFBB86FC) else Color.Red
                                         )
@@ -300,7 +303,7 @@ fun BrowserScreen(
                                     decorationBox = { innerTextField ->
                                         if (searchQuery.isEmpty()) {
                                             Text(
-                                                "Search or enter address",
+                                                stringResource(R.string.browser_search_placeholder),
                                                 fontSize = 13.sp,
                                                 color = Color.Gray
                                             )
@@ -316,7 +319,7 @@ fun BrowserScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Clear,
-                                            contentDescription = "Clear",
+                                            contentDescription = stringResource(R.string.browser_clear),
                                             modifier = Modifier.size(14.dp),
                                             tint = Color.Gray
                                         )
@@ -338,7 +341,7 @@ fun BrowserScreen(
                         ) {
                             Icon(
                                 if (isTextFieldFocused) Icons.Default.Search else Icons.Default.Refresh,
-                                contentDescription = if (isTextFieldFocused) "Search" else "Reload",
+                                contentDescription = if (isTextFieldFocused) stringResource(R.string.browser_search) else stringResource(R.string.browser_reload),
                                 modifier = Modifier.size(20.dp),
                                 tint = Color(0xFFBB86FC)
                             )
@@ -463,7 +466,7 @@ fun PhishingWarning(
         Spacer(modifier = Modifier.height(24.dp))
         
         Text(
-            text = "Deceptive Site Detected",
+            text = stringResource(R.string.phishing_title),
             style = MaterialTheme.typography.headlineSmall,
             color = Color.Red,
             textAlign = TextAlign.Center,
@@ -473,7 +476,7 @@ fun PhishingWarning(
         Spacer(modifier = Modifier.height(16.dp))
         
         Text(
-            text = "Lumina's local AI has flagged this URL as a potential phishing threat:\n$url",
+            text = stringResource(R.string.phishing_message, url),
             style = MaterialTheme.typography.bodyLarge,
             color = Color.White.copy(alpha = 0.9f),
             textAlign = TextAlign.Center
@@ -482,7 +485,7 @@ fun PhishingWarning(
         Spacer(modifier = Modifier.height(12.dp))
         
         Text(
-            text = "This site may be designed to trick you into revealing personal or financial information by mimicking a trusted service.",
+            text = stringResource(R.string.phishing_description),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.LightGray,
             textAlign = TextAlign.Center
@@ -499,7 +502,7 @@ fun PhishingWarning(
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
-            Text("Get Me Out of Here", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.phishing_cancel), fontWeight = FontWeight.Bold)
         }
         
         Spacer(modifier = Modifier.height(16.dp))
@@ -508,7 +511,7 @@ fun PhishingWarning(
             onClick = onProceed
         ) {
             Text(
-                "I trust this site, proceed anyway",
+                stringResource(R.string.phishing_proceed),
                 color = Color.White.copy(alpha = 0.5f),
                 style = MaterialTheme.typography.labelLarge
             )
@@ -544,7 +547,7 @@ fun InsecureConnectionWarning(
         Spacer(modifier = Modifier.height(24.dp))
         
         Text(
-            text = "Insecure Connection",
+            text = stringResource(R.string.insecure_title),
             style = MaterialTheme.typography.headlineSmall,
             color = Color.White,
             textAlign = TextAlign.Center
@@ -553,7 +556,7 @@ fun InsecureConnectionWarning(
         Spacer(modifier = Modifier.height(16.dp))
         
         Text(
-            text = "You are attempting to visit an insecure website:\n$url",
+            text = stringResource(R.string.insecure_message, url),
             style = MaterialTheme.typography.bodyLarge,
             color = Color.Gray,
             textAlign = TextAlign.Center
@@ -562,7 +565,7 @@ fun InsecureConnectionWarning(
         Spacer(modifier = Modifier.height(12.dp))
         
         Text(
-            text = "Attackers might be trying to steal your information (for example, passwords, messages, or credit cards) if you continue.",
+            text = stringResource(R.string.insecure_description),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray.copy(alpha = 0.8f),
             textAlign = TextAlign.Center
@@ -579,7 +582,7 @@ fun InsecureConnectionWarning(
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
-            Text("Back to Safety", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.insecure_cancel), fontWeight = FontWeight.Bold)
         }
         
         Spacer(modifier = Modifier.height(16.dp))
@@ -588,7 +591,7 @@ fun InsecureConnectionWarning(
             onClick = onProceed
         ) {
             Text(
-                "I understand the risks, proceed anyway",
+                stringResource(R.string.insecure_proceed),
                 color = Color.Red.copy(alpha = 0.7f),
                 style = MaterialTheme.typography.labelLarge
             )
@@ -605,8 +608,9 @@ fun BrowserErrorScreen(
     onReload: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val (title, description, errorCode) = remember(error) {
-        getErrorDetails(error)
+    val context = LocalContext.current
+    val (title, description, errorCode) = remember(error, context) {
+        getErrorDetails(context, error)
     }
 
     Column(
@@ -655,7 +659,7 @@ fun BrowserErrorScreen(
         ) {
             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Try again", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.browser_try_again), fontWeight = FontWeight.Bold)
         }
         
         Spacer(modifier = Modifier.height(32.dp))
@@ -668,111 +672,106 @@ fun BrowserErrorScreen(
     }
 }
 
-private fun getErrorDetails(error: WebRequestError): Triple<String, String, String> {
-    val title: String
-    val description: String
-    val codeString: String
-
-    when (error.code) {
-        WebRequestError.ERROR_UNKNOWN_HOST -> {
-            title = "This site can't be reached"
-            description = "The server's IP address could not be found. Check your internet connection or try running a connectivity check."
-            codeString = "ERR_NAME_NOT_RESOLVED"
-        }
-        WebRequestError.ERROR_CONNECTION_REFUSED -> {
-            title = "Unable to connect"
-            description = "The connection was refused. The site might be temporarily down or you might be experiencing network issues."
-            codeString = "ERR_CONNECTION_REFUSED"
-        }
-        WebRequestError.ERROR_NET_TIMEOUT -> {
-            title = "Connection timed out"
-            description = "The site took too long to respond. Try reloading the page or check your internet connection."
-            codeString = "ERR_CONNECTION_TIMED_OUT"
-        }
-        WebRequestError.ERROR_NET_INTERRUPT -> {
-            title = "Connection interrupted"
-            description = "The network connection was lost during the page load."
-            codeString = "ERR_CONNECTION_ABORTED"
-        }
-        WebRequestError.ERROR_NET_RESET -> {
-            title = "Connection reset"
-            description = "The connection was reset by the server."
-            codeString = "ERR_CONNECTION_RESET"
-        }
-        WebRequestError.ERROR_PROXY_CONNECTION_REFUSED -> {
-            title = "Proxy connection failed"
-            description = "The proxy server is refusing connections. Check your proxy settings."
-            codeString = "ERR_PROXY_CONNECTION_FAILED"
-        }
-        WebRequestError.ERROR_MALFORMED_URI -> {
-            title = "Invalid URL"
-            description = "The address you entered is not valid."
-            codeString = "ERR_INVALID_URL"
-        }
-        WebRequestError.ERROR_UNKNOWN_PROTOCOL -> {
-            title = "Unknown Protocol"
-            description = "The address uses a protocol that is not supported or recognized."
-            codeString = "ERR_UNKNOWN_URL_SCHEME"
-        }
-        WebRequestError.ERROR_REDIRECT_LOOP -> {
-            title = "Too many redirects"
-            description = "The page isn't working. This site has a redirect loop."
-            codeString = "ERR_TOO_MANY_REDIRECTS"
-        }
-        WebRequestError.ERROR_OFFLINE -> {
-            title = "No internet connection"
-            description = "Your device is offline. Connect to the internet and try again."
-            codeString = "ERR_INTERNET_DISCONNECTED"
-        }
-        WebRequestError.ERROR_FILE_NOT_FOUND -> {
-            title = "404 Not Found"
-            description = "The file or page you are looking for could not be found."
-            codeString = "ERR_FILE_NOT_FOUND"
-        }
-        WebRequestError.ERROR_HTTPS_ONLY -> {
-            title = "HTTPS-Only Mode"
-            description = "This site does not support a secure connection, and HTTPS-Only Mode is enabled."
-            codeString = "ERR_HTTPS_ONLY_FAILED"
-        }
-        WebRequestError.ERROR_SECURITY_SSL -> {
-            title = "Security connection failed"
-            description = "A secure connection could not be established. This could be due to an invalid certificate or a security risk."
-            codeString = "ERR_SSL_PROTOCOL_ERROR"
-        }
-        WebRequestError.ERROR_SECURITY_BAD_CERT -> {
-            title = "Your connection is not private"
-            description = "Attackers might be trying to steal your information (for example, passwords, messages, or credit cards)."
-            codeString = "ERR_CERT_AUTHORITY_INVALID"
-        }
-        // Safe Browsing Errors
-        WebRequestError.ERROR_SAFEBROWSING_PHISHING_URI -> {
-            title = "Deceptive site ahead"
-            description = "Attackers on this site might trick you into doing something dangerous like installing software or revealing your personal information."
-            codeString = "ERR_SAFEBROWSING_PHISHING"
-        }
-        WebRequestError.ERROR_SAFEBROWSING_MALWARE_URI -> {
-            title = "Site contains malware"
-            description = "Attackers on this site might attempt to install dangerous programs on your device that steal or delete your information."
-            codeString = "ERR_SAFEBROWSING_MALWARE"
-        }
-        WebRequestError.ERROR_SAFEBROWSING_UNWANTED_URI -> {
-            title = "Site contains harmful apps"
-            description = "Attackers on this site might try to trick you into installing programs that harm your browsing experience."
-            codeString = "ERR_SAFEBROWSING_UNWANTED"
-        }
-        WebRequestError.ERROR_SAFEBROWSING_HARMFUL_URI -> {
-            title = "Harmful site ahead"
-            description = "This site has been reported as harmful. It might attempt to install dangerous software or reveal your personal information."
-            codeString = "ERR_SAFEBROWSING_HARMFUL"
-        }
-        else -> {
-            title = "Something went wrong"
-            description = "An unexpected error occurred while loading the page."
-            codeString = "ERR_FAILED (Code: ${error.code})"
-        }
+private fun getErrorDetails(context: Context, error: WebRequestError): Triple<String, String, String> {
+    val (titleRes, descRes, codeString) = when (error.code) {
+        WebRequestError.ERROR_UNKNOWN_HOST -> Triple(
+            R.string.err_unknown_host_title,
+            R.string.err_unknown_host_desc,
+            "ERR_NAME_NOT_RESOLVED"
+        )
+        WebRequestError.ERROR_CONNECTION_REFUSED -> Triple(
+            R.string.err_connection_refused_title,
+            R.string.err_connection_refused_desc,
+            "ERR_CONNECTION_REFUSED"
+        )
+        WebRequestError.ERROR_NET_TIMEOUT -> Triple(
+            R.string.err_net_timeout_title,
+            R.string.err_net_timeout_desc,
+            "ERR_CONNECTION_TIMED_OUT"
+        )
+        WebRequestError.ERROR_NET_INTERRUPT -> Triple(
+            R.string.err_net_interrupt_title,
+            R.string.err_net_interrupt_desc,
+            "ERR_CONNECTION_ABORTED"
+        )
+        WebRequestError.ERROR_NET_RESET -> Triple(
+            R.string.err_net_reset_title,
+            R.string.err_net_reset_desc,
+            "ERR_CONNECTION_RESET"
+        )
+        WebRequestError.ERROR_PROXY_CONNECTION_REFUSED -> Triple(
+            R.string.err_proxy_refused_title,
+            R.string.err_proxy_refused_desc,
+            "ERR_PROXY_CONNECTION_FAILED"
+        )
+        WebRequestError.ERROR_MALFORMED_URI -> Triple(
+            R.string.err_malformed_uri_title,
+            R.string.err_malformed_uri_desc,
+            "ERR_INVALID_URL"
+        )
+        WebRequestError.ERROR_UNKNOWN_PROTOCOL -> Triple(
+            R.string.err_unknown_protocol_title,
+            R.string.err_unknown_protocol_desc,
+            "ERR_UNKNOWN_URL_SCHEME"
+        )
+        WebRequestError.ERROR_REDIRECT_LOOP -> Triple(
+            R.string.err_redirect_loop_title,
+            R.string.err_redirect_loop_desc,
+            "ERR_TOO_MANY_REDIRECTS"
+        )
+        WebRequestError.ERROR_OFFLINE -> Triple(
+            R.string.err_offline_title,
+            R.string.err_offline_desc,
+            "ERR_INTERNET_DISCONNECTED"
+        )
+        WebRequestError.ERROR_FILE_NOT_FOUND -> Triple(
+            R.string.err_not_found_title,
+            R.string.err_not_found_desc,
+            "ERR_FILE_NOT_FOUND"
+        )
+        WebRequestError.ERROR_HTTPS_ONLY -> Triple(
+            R.string.err_https_only_title,
+            R.string.err_https_only_desc,
+            "ERR_HTTPS_ONLY_FAILED"
+        )
+        WebRequestError.ERROR_SECURITY_SSL -> Triple(
+            R.string.err_ssl_title,
+            R.string.err_ssl_desc,
+            "ERR_SSL_PROTOCOL_ERROR"
+        )
+        WebRequestError.ERROR_SECURITY_BAD_CERT -> Triple(
+            R.string.err_bad_cert_title,
+            R.string.err_bad_cert_desc,
+            "ERR_CERT_AUTHORITY_INVALID"
+        )
+        WebRequestError.ERROR_SAFEBROWSING_PHISHING_URI -> Triple(
+            R.string.err_sb_phishing_title,
+            R.string.err_sb_phishing_desc,
+            "ERR_SAFEBROWSING_PHISHING"
+        )
+        WebRequestError.ERROR_SAFEBROWSING_MALWARE_URI -> Triple(
+            R.string.err_sb_malware_title,
+            R.string.err_sb_malware_desc,
+            "ERR_SAFEBROWSING_MALWARE"
+        )
+        WebRequestError.ERROR_SAFEBROWSING_UNWANTED_URI -> Triple(
+            R.string.err_sb_unwanted_title,
+            R.string.err_sb_unwanted_desc,
+            "ERR_SAFEBROWSING_UNWANTED"
+        )
+        WebRequestError.ERROR_SAFEBROWSING_HARMFUL_URI -> Triple(
+            R.string.err_sb_harmful_title,
+            R.string.err_sb_harmful_desc,
+            "ERR_SAFEBROWSING_HARMFUL"
+        )
+        else -> Triple(
+            R.string.err_generic_title,
+            R.string.err_generic_desc,
+            context.getString(R.string.err_generic_code, error.code)
+        )
     }
 
-    return Triple(title, description, codeString)
+    return Triple(context.getString(titleRes), context.getString(descRes), codeString)
 }
 
 /**
@@ -789,7 +788,7 @@ fun ConnectionInfoDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                "Connection Information",
+                stringResource(R.string.conn_info_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White
             )
@@ -801,24 +800,24 @@ fun ConnectionInfoDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = if (isSecure) "Connection is secure" else "Connection is not secure",
+                    text = if (isSecure) stringResource(R.string.conn_info_secure) else stringResource(R.string.conn_info_not_secure),
                     color = if (isSecure) Color(0xFFBB86FC) else Color.Red,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                InfoItem("URL", currentUrl)
+                InfoItem(stringResource(R.string.conn_info_url), currentUrl)
 
                 if (isSecure) {
                     Text(
-                        "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.",
+                        stringResource(R.string.conn_info_secure_desc),
                         fontSize = 12.sp,
                         color = Color.Gray,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 } else {
                     Text(
-                        "You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers.",
+                        stringResource(R.string.conn_info_not_secure_desc),
                         fontSize = 12.sp,
                         color = Color.Red.copy(alpha = 0.8f),
                         modifier = Modifier.padding(vertical = 8.dp)
@@ -828,20 +827,20 @@ fun ConnectionInfoDialog(
                 val certificate = securityInfo?.certificate
                 if (certificate != null) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Certificate Details", fontWeight = FontWeight.SemiBold, color = Color.White, fontSize = 14.sp)
-                    InfoItem("Subject", certificate.subjectDN.name)
-                    InfoItem("Issuer", certificate.issuerDN.name)
-                    InfoItem("Valid From", certificate.notBefore.toString())
-                    InfoItem("Valid Until", certificate.notAfter.toString())
-                    InfoItem("Algorithm", certificate.sigAlgName)
+                    Text(stringResource(R.string.conn_info_cert_details), fontWeight = FontWeight.SemiBold, color = Color.White, fontSize = 14.sp)
+                    InfoItem(stringResource(R.string.conn_info_cert_subject), certificate.subjectDN.name)
+                    InfoItem(stringResource(R.string.conn_info_cert_issuer), certificate.issuerDN.name)
+                    InfoItem(stringResource(R.string.conn_info_cert_valid_from), certificate.notBefore.toString())
+                    InfoItem(stringResource(R.string.conn_info_cert_valid_until), certificate.notAfter.toString())
+                    InfoItem(stringResource(R.string.conn_info_cert_algorithm), certificate.sigAlgName)
                 } else if (isSecure) {
-                    Text("No detailed certificate information available", color = Color.Gray, fontSize = 12.sp)
+                    Text(stringResource(R.string.conn_info_cert_unavailable), color = Color.Gray, fontSize = 12.sp)
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = Color(0xFFBB86FC))
+                Text(stringResource(R.string.action_close), color = Color(0xFFBB86FC))
             }
         },
         containerColor = Color(0xFF121212),
