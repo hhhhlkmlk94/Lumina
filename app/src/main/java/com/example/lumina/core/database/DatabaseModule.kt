@@ -7,7 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import net.sqlcipher.database.SupportFactory
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import javax.inject.Singleton
 
 /**
@@ -16,6 +16,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
+
+    private const val DATABASE_NAME = "lumina-database-v2"
 
     /**
      * Provides a singleton instance of [LuminaDatabase].
@@ -26,18 +28,20 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideLuminaDatabase(@ApplicationContext context: Context): LuminaDatabase {
-        // Get or create the secure encryption key
-        val passphrase = SecurityUtils.getOrCreateDatabaseKey()
-        val factory = SupportFactory(passphrase)
+        System.loadLibrary("sqlcipher")
+
+        // Get or create the hardware-wrapped encryption key (migrating legacy DB if needed)
+        val passphrase = SecurityUtils.getOrCreateDatabaseKey(context, DATABASE_NAME)
+        val factory = SupportOpenHelperFactory(passphrase)
 
         return Room.databaseBuilder(
-                context,
-                LuminaDatabase::class.java,
-                "lumina-database-v2" // Changed name to avoid "file is not a database" error with existing unencrypted DB
-            )
-            .openHelperFactory(factory) // Use SQLCipher for encryption
+            context,
+            LuminaDatabase::class.java,
+            DATABASE_NAME
+        )
+            .openHelperFactory(factory)
             .addMigrations(
-                LuminaDatabase.MIGRATION_1_2, 
+                LuminaDatabase.MIGRATION_1_2,
                 LuminaDatabase.MIGRATION_2_3,
                 LuminaDatabase.MIGRATION_3_4
             )
@@ -45,25 +49,9 @@ object DatabaseModule {
             .build()
     }
 
-    /**
-     * Provides the [LuminaDao] from the database instance.
-     *
-     * @param database The [LuminaDatabase] instance.
-     * @return The [LuminaDao] instance.
-     */
     @Provides
-    fun provideLuminaDao(database: LuminaDatabase): LuminaDao {
-        return database.luminaDao()
-    }
+    fun provideLuminaDao(database: LuminaDatabase): LuminaDao = database.luminaDao()
 
-    /**
-     * Provides the [ProfileDao] from the database instance.
-     *
-     * @param database The [LuminaDatabase] instance.
-     * @return The [ProfileDao] instance.
-     */
     @Provides
-    fun provideProfileDao(database: LuminaDatabase): ProfileDao {
-        return database.profileDao()
-    }
+    fun provideProfileDao(database: LuminaDatabase): ProfileDao = database.profileDao()
 }

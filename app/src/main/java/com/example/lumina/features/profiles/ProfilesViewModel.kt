@@ -7,6 +7,7 @@ import com.example.lumina.core.ProfileRepository
 import com.example.lumina.core.database.Profile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -15,9 +16,6 @@ import javax.inject.Inject
  *
  * Manages the list of user profiles and handles operations like creating,
  * deleting, and switching the active profile.
- *
- * @property profileRepository Repository for accessing and modifying profile data.
- * @property profileManager Manager for the currently active profile state.
  */
 @HiltViewModel
 class ProfilesViewModel @Inject constructor(
@@ -25,33 +23,17 @@ class ProfilesViewModel @Inject constructor(
     private val profileManager: ProfileManager
 ) : ViewModel() {
 
-    /**
-     * Flow of all available user profiles.
-     */
     val profiles: Flow<List<Profile>> = profileRepository.getProfiles()
 
-    /**
-     * Flow of the ID of the currently active profile.
-     */
     val currentProfileId: Flow<String?> = profileManager.getCurrentProfileId()
 
-    /**
-     * Creates a new profile with the given name and automatically switches to it.
-     *
-     * @param name The name of the new profile.
-     */
     fun createProfile(name: String) {
         viewModelScope.launch {
-            val newProfile = profileRepository.createProfile(name)
+            val newProfile = profileRepository.createProfile(name.trim())
             profileManager.setCurrentProfile(newProfile.id)
         }
     }
 
-    /**
-     * Updates an existing profile.
-     *
-     * @param profile The [Profile] entity to update.
-     */
     fun updateProfile(profile: Profile) {
         viewModelScope.launch {
             profileRepository.updateProfile(profile)
@@ -59,21 +41,27 @@ class ProfilesViewModel @Inject constructor(
     }
 
     /**
-     * Deletes the specified profile.
-     *
-     * @param profile The [Profile] entity to delete.
+     * Deletes [profile] unless it is the last remaining profile.
+     * If deleting the currently active profile, switches to another profile first.
      */
-    fun deleteProfile(profile: Profile) {
+    fun deleteProfile(profile: Profile, onCannotDeleteLast: () -> Unit = {}) {
         viewModelScope.launch {
+            val allProfiles = profileRepository.getProfiles().first()
+            if (allProfiles.size <= 1) {
+                onCannotDeleteLast()
+                return@launch
+            }
+            val currentId = profileManager.getCurrentProfileId().first()
+            if (profile.id == currentId) {
+                val fallback = allProfiles.firstOrNull { it.id != profile.id }
+                if (fallback != null) {
+                    profileManager.setCurrentProfile(fallback.id)
+                }
+            }
             profileRepository.deleteProfile(profile)
         }
     }
 
-    /**
-     * Switches the active profile to the one with the specified ID.
-     *
-     * @param profileId The ID of the profile to switch to.
-     */
     fun switchProfile(profileId: String) {
         viewModelScope.launch {
             profileManager.setCurrentProfile(profileId)

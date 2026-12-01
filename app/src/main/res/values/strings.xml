@@ -18,6 +18,8 @@
     <string name="profile_name">Profile Name</string>
     <string name="profile_current_suffix"> (Current)</string>
     <string name="delete_profile">Delete Profile</string>
+    <string name="profiles_title">Profiles</string>
+    <string name="profile_cannot_delete_last">At least one profile must remain</string>
 
     <!-- Home Screen -->
     <string name="home_action_select">Select</string>

@@ -168,7 +168,8 @@ jobs:
           - 提交：${{ steps.meta.outputs.git_sha }}
           - 架构：仅构建 \`arm64-v8a\`
           - 签名：已使用通用发行签名证书签名，并通过 \`apksigner verify\` 校验
-          - 汉化范围：完整提取并汉化 \`values-zh-rCN/strings.xml\`（共 154 项词条），覆盖主页与退出确认弹窗、多选工具栏、新建/编辑 Lumina 表单与校验提示、防指纹追踪与 WebRTC 高级选项、配置文件管理、二维码扫描与权限提示、设置页面（DNS/搜索引擎/安全浏览与离线 AI 防护/自动关闭标签页）、浏览器地址栏、本地 AI 防钓鱼与 HTTP 风险警告页、网页加载错误页、HTTPS 证书详情弹窗及异常诊断页等全部界面文案
+          - 汉化范围：完整提取并汉化 \`values-zh-rCN/strings.xml\`（共 156 项词条），覆盖全部界面文案、弹窗与错误提示
+          - 核心优化与引擎升级：升级 AGP 9.4.1 / Gradle 9.8.1 / SDK 37、GeckoView 160、新版 \`sqlcipher-android\` 4.21.0（原生支持 16 KB 页对齐）；修复数据库随机 AES-GCM 密钥加密与旧库迁移、搜索关键词 URL 编码、编辑页图标丢失、Profiles 页深色主题与删空保护、ONNX 模型后台异步加载等原包问题
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then

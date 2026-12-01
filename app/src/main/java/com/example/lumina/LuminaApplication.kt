@@ -8,7 +8,6 @@ import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import net.sqlcipher.database.SQLiteDatabase
 import javax.inject.Inject
 
 /**
@@ -40,8 +39,8 @@ class LuminaApplication : Application() {
             return
         }
 
-        // Initialize SQLCipher libraries
-        SQLiteDatabase.loadLibs(this)
+        // Load SQLCipher native library
+        System.loadLibrary("sqlcipher")
 
         // Ensure a default profile exists on application start.
         CoroutineScope(Dispatchers.Main).launch {

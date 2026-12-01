@@ -32,7 +32,26 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebRequestError
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import javax.inject.Inject
+
+internal fun buildNavigationUrl(query: String, searchEngineUrl: String): String {
+    val trimmed = query.trim()
+    if (trimmed.equals("about:config", ignoreCase = true)) return "about:config"
+    if (trimmed.equals("about:support", ignoreCase = true)) return "about:support"
+    if (!trimmed.contains(" ") && (
+            trimmed.startsWith("http://", ignoreCase = true) ||
+                trimmed.startsWith("https://", ignoreCase = true) ||
+                trimmed.startsWith("about:", ignoreCase = true) ||
+                trimmed.contains(".")
+            )
+    ) {
+        return trimmed
+    }
+    val encoded = URLEncoder.encode(trimmed, StandardCharsets.UTF_8.name())
+    return searchEngineUrl + encoded
+}
 
 /**
  * ViewModel for the [BrowserScreen].
@@ -134,9 +153,9 @@ class BrowserViewModel @androidx.annotation.OptIn(ExperimentalGeckoViewApi::clas
         viewModelScope.launch {
             appPreferences.safeBrowsingEnabledFlow.collect { enabled ->
                 Log.d("BrowserViewModel", "Setting Google Safe Browsing to: $enabled")
-                GeckoPreferenceController.setGeckoPref("browser.safebrowsing.malware.enabled", enabled, GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("browser.safebrowsing.phishing.enabled", enabled, GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("browser.safebrowsing.downloads.enabled", enabled, GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("browser.safebrowsing.malware.enabled", enabled)
+                setGeckoPrefSafely("browser.safebrowsing.phishing.enabled", enabled)
+                setGeckoPrefSafely("browser.safebrowsing.downloads.enabled", enabled)
             }
         }
 
@@ -311,6 +330,17 @@ class BrowserViewModel @androidx.annotation.OptIn(ExperimentalGeckoViewApi::clas
     }
 
     @androidx.annotation.OptIn(ExperimentalGeckoViewApi::class)
+    private fun setGeckoPrefSafely(name: String, value: Any) {
+        runCatching {
+            when (value) {
+                is Boolean -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
+                is Int -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
+                is String -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
+            }
+        }
+    }
+
+    @androidx.annotation.OptIn(ExperimentalGeckoViewApi::class)
     @OptIn(ExperimentalGeckoViewApi::class)
     private fun applySettings(info: LuminaInfo) {
         val desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0"
@@ -319,62 +349,62 @@ class BrowserViewModel @androidx.annotation.OptIn(ExperimentalGeckoViewApi::clas
         _geckoSession.settings.apply {
             if (info.randomizeUserAgent && info.afpEnabled) {
                 userAgentOverride = desktopUA
-                GeckoPreferenceController.setGeckoPref("general.platform.override", "Win32", GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("general.appversion.override", "5.0 (Windows)", GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("general.oscpu.override", "Windows NT 10.0; Win64; x64", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("general.platform.override", "Win32")
+                setGeckoPrefSafely("general.appversion.override", "5.0 (Windows)")
+                setGeckoPrefSafely("general.oscpu.override", "Windows NT 10.0; Win64; x64")
             } else if (!info.randomizeUserAgent && info.afpEnabled) {
                 userAgentOverride = iphoneUA
-                GeckoPreferenceController.setGeckoPref("general.platform.override", "iPhone", GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("general.appversion.override", "5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("general.oscpu.override", "iPhone OS 17.0", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("general.platform.override", "iPhone")
+                setGeckoPrefSafely("general.appversion.override", "5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
+                setGeckoPrefSafely("general.oscpu.override", "iPhone OS 17.0")
             } else {
                 userAgentOverride = null
-                GeckoPreferenceController.setGeckoPref("general.platform.override", "", GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("general.appversion.override", "", GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("general.oscpu.override", "", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("general.platform.override", "")
+                setGeckoPrefSafely("general.appversion.override", "")
+                setGeckoPrefSafely("general.oscpu.override", "")
             }
             
             useTrackingProtection = info.afpEnabled
             allowJavascript = if (info.afpEnabled) !info.disableJavascript else true
         }
 
-        GeckoPreferenceController.setGeckoPref("privacy.resistFingerprinting", info.afpEnabled, GeckoPreferenceController.PREF_BRANCH_USER)
-        GeckoPreferenceController.setGeckoPref("webgl.disabled", info.disableWebGl || !info.afpEnabled, GeckoPreferenceController.PREF_BRANCH_USER)
-        GeckoPreferenceController.setGeckoPref("dom.audioContext.enabled", !info.disableAudioContext && info.afpEnabled, GeckoPreferenceController.PREF_BRANCH_USER)
+        setGeckoPrefSafely("privacy.resistFingerprinting", info.afpEnabled)
+        setGeckoPrefSafely("webgl.disabled", info.disableWebGl || !info.afpEnabled)
+        setGeckoPrefSafely("dom.audioContext.enabled", !info.disableAudioContext && info.afpEnabled)
 
         if (info.afpEnabled) {
             if (info.randomizeUserAgent) {
-                GeckoPreferenceController.setGeckoPref("privacy.resistFingerprinting.target_video_card", "Intel(R) HD Graphics 620", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("privacy.resistFingerprinting.target_video_card", "Intel(R) HD Graphics 620")
             } else {
-                GeckoPreferenceController.setGeckoPref("privacy.resistFingerprinting.target_video_card", "", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("privacy.resistFingerprinting.target_video_card", "")
             }
-            GeckoPreferenceController.setGeckoPref("privacy.resistFingerprinting.canvasSerialization", info.randomizeCanvas, GeckoPreferenceController.PREF_BRANCH_USER)
+            setGeckoPrefSafely("privacy.resistFingerprinting.canvasSerialization", info.randomizeCanvas)
             if (info.spoofHardware) {
-                GeckoPreferenceController.setGeckoPref("dom.maxHardwareConcurrency", 2, GeckoPreferenceController.PREF_BRANCH_USER)
-                GeckoPreferenceController.setGeckoPref("dom.enable_performance", false, GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("dom.maxHardwareConcurrency", 2)
+                setGeckoPrefSafely("dom.enable_performance", false)
             } else {
-                GeckoPreferenceController.setGeckoPref("dom.enable_performance", true, GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("dom.enable_performance", true)
             }
             if (info.spoofLocale) {
-                GeckoPreferenceController.setGeckoPref("intl.accept_languages", "en-US, en", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("intl.accept_languages", "en-US, en")
             } else {
-                GeckoPreferenceController.setGeckoPref("intl.accept_languages", "", GeckoPreferenceController.PREF_BRANCH_USER)
+                setGeckoPrefSafely("intl.accept_languages", "")
             }
             val paymentEnabled = !info.disablePayment
-            GeckoPreferenceController.setGeckoPref("dom.payments.enabled", paymentEnabled, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("dom.payment.request.enabled", paymentEnabled, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("dom.payments.canMakePayment.enabled", paymentEnabled, GeckoPreferenceController.PREF_BRANCH_USER)
+            setGeckoPrefSafely("dom.payments.enabled", paymentEnabled)
+            setGeckoPrefSafely("dom.payment.request.enabled", paymentEnabled)
+            setGeckoPrefSafely("dom.payments.canMakePayment.enabled", paymentEnabled)
         } else {
-            GeckoPreferenceController.setGeckoPref("dom.payments.enabled", true, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("dom.payment.request.enabled", true, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("dom.payments.canMakePayment.enabled", true, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("privacy.resistFingerprinting.target_video_card", "", GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("privacy.resistFingerprinting.canvasSerialization", false, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("dom.enable_performance", true, GeckoPreferenceController.PREF_BRANCH_USER)
-            GeckoPreferenceController.setGeckoPref("intl.accept_languages", "", GeckoPreferenceController.PREF_BRANCH_USER)
+            setGeckoPrefSafely("dom.payments.enabled", true)
+            setGeckoPrefSafely("dom.payment.request.enabled", true)
+            setGeckoPrefSafely("dom.payments.canMakePayment.enabled", true)
+            setGeckoPrefSafely("privacy.resistFingerprinting.target_video_card", "")
+            setGeckoPrefSafely("privacy.resistFingerprinting.canvasSerialization", false)
+            setGeckoPrefSafely("dom.enable_performance", true)
+            setGeckoPrefSafely("intl.accept_languages", "")
         }
 
-        GeckoPreferenceController.setGeckoPref("media.peerconnection.enabled", !info.isWebRtcDisabled, GeckoPreferenceController.PREF_BRANCH_USER)
+        setGeckoPrefSafely("media.peerconnection.enabled", !info.isWebRtcDisabled)
     }
 
     private fun loadUrl(url: String, allowUpgrade: Boolean = true) {
@@ -405,10 +435,7 @@ class BrowserViewModel @androidx.annotation.OptIn(ExperimentalGeckoViewApi::clas
     fun onSearchQuery(query: String) {
         if (query.isBlank()) return
         isGoingBack = false
-        val url = if (query.equals("about:config", ignoreCase = true)) "about:config"
-        else if (query.equals("about:support", ignoreCase = true)) "about:support"
-        else if (query.contains(".") && !query.contains(" ")) query 
-        else searchEngine.value.url + query
+        val url = buildNavigationUrl(query, searchEngine.value.url)
         loadUrl(url)
     }
 
@@ -485,6 +512,5 @@ class BrowserViewModel @androidx.annotation.OptIn(ExperimentalGeckoViewApi::clas
         autoCloseJob?.cancel()
         if (_geckoSession.isOpen) _geckoSession.close()
         globalGeckoRuntime.storageController.clearDataForSessionContext(sessionContextId)
-        System.gc()
     }
 }

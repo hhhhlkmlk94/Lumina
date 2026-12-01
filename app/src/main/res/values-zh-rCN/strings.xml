@@ -18,6 +18,8 @@
     <string name="profile_name">配置名称</string>
     <string name="profile_current_suffix">（当前）</string>
     <string name="delete_profile">删除配置文件</string>
+    <string name="profiles_title">配置文件</string>
+    <string name="profile_cannot_delete_last">至少需要保留一个配置文件</string>
 
     <!-- 主页 -->
     <string name="home_action_select">多选</string>
