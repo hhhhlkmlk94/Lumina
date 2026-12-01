@@ -116,6 +116,7 @@ android {
 
 configurations.all {
     exclude(group = "com.intellij", module = "annotations")
+    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
 }
 
 dependencies {
